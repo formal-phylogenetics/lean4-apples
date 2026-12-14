@@ -246,7 +246,13 @@ theorem Q_sub_Q_of_normal (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 
   linear_combination (2 * (y₁ - x₁)) * h₁ + (2 * (y₂ - x₂)) * h₂
 
 /-- **The point of `solveEdge` minimizes** `Q(P(u, x₁, x₂))`, and its third component is the
-minimum, by Eq. (S2). -/
+minimum, by Eq. (S2).
+
+Departure from the paper: the proof of Theorem 1 takes the optimum on an edge from Lemma 4, which
+says only that a minimizer satisfies Eq. (5), and does not show that a minimizer exists. Here the
+solution of Eq. (5) is shown to be a minimizer, since by Eq. (S2) `Q(y) - Q(x̂)` is a sum of squares
+with positive weights (`Q_sub_Q_of_normal`): this proves the existence and the conclusion together.
+-/
 theorem isMinOn_solveEdge (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     {u : V} (hu : u ≠ T.root) :
     let e := solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)

@@ -335,7 +335,11 @@ theorem rPass_val (hT : T.IsRootedAtLeaf) {ord : List V} (hord : IsPostorder T o
     (hord.2.1 u) hu
   split_ifs <;> rfl
 
-/-- **`apples` solves LSPP**: it returns an optimal placement. -/
+/-- **`apples` solves LSPP**: it returns an optimal placement.
+
+Departures from the paper, both in the proof of Theorem 1: the sum over the siblings in Eq. (4) is
+the parent's row of `S` less the node's term (`rPass`), and the optimum on an edge is the solution
+of Eq. (5) by `isMinOn_solveEdge` rather than by Lemma 4 alone. -/
 theorem apples_val (hT : T.IsRootedAtLeaf) {ord : List V} (hord : IsPostorder T ord)
     (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) :
     ∃ u x₁ x₂, (apples T ord δ k).val = some (u, x₁, x₂) ∧ IsOptimal T δ k u x₁ x₂ := by

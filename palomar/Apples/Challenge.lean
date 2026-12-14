@@ -249,10 +249,14 @@ def sPass (T : RootedTree V) (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : L
 
 /-- The pre-order traversal of Lemma 2: the table `R` of the rows `R(a, b, u)`, from the table `S`.
 It visits the nodes in the reverse of the post-order (`List.foldrM`), in which every node comes
-after its parent.
-The child `1'` of the root has `R(a, 0, 1') = δ_q1^a` and `R(a, b, 1') = 0` for `b > 0`. Below it,
-the row of `u` is computed from the row of its parent `p(u)` by Eq. (4), where the sum over the
-siblings of `u` is the row of `p(u)` in `S` less the term of `u` (Eq. (3) at `p(u)`). -/
+after its parent. The child `1'` of the root has `R(a, 0, 1') = δ_q1^a` and `R(a, b, 1') = 0` for
+`b > 0`. Below it, the row of `u` is computed from the row of its parent `p(u)` by Eq. (4), where
+the sum over the siblings of `u` is the row of `p(u)` in `S` less the term of `u` (Eq. (3) at
+`p(u)`).
+
+Departure from the paper: the paper evaluates Eq. (4)'s sum over the siblings term by term, which
+is not constant time per node on a tree of unbounded degree; the row of `p(u)` less the term of
+`u` gives the same sum in constant time. -/
 def rPass (T : RootedTree V) (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : List V)
     (S : V → ℤ → ℕ → ℝ) : Run (V → ℤ → ℕ → ℝ) := do
   alloc (Fintype.card V * (as.length * (B + 1)))
