@@ -152,6 +152,9 @@ theorem det_hessian_sub (δ : V → ℝ) (k : ℕ) (u : V) (μ : ℝ) :
   simp [hessian]
   ring
 
+/-- The Hessian is positive semidefinite when every `δ_qi ≥ 0`: in the basis of its eigenvectors
+`(1, 1)` and `(1, -1)`, of eigenvalues `4R'` and `4S'`, its quadratic form is
+`2R'(x₁ + x₂)² + 2S'(x₁ - x₂)²`, with `R', S' ≥ 0`. -/
 theorem hessian_posSemidef (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤ δ i) (k : ℕ)
     (u : V) : (hessian T δ k u).PosSemidef := by
   have hS : 0 ≤ S T δ (-k) 0 u := by
@@ -197,8 +200,12 @@ theorem Q_eq_quadratic (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) {u : V} (hu : 
   ring
 
 /-- **Lemma 5** (`lem:5`): `Q(P(u, x₁, x₂))` is a convex function of `(x₁, x₂)`. The proof is the
-paper's: the Hessian `2H` is positive semidefinite (`hessian_posSemidef`), and `Q` is the
-quadratic function with that Hessian (`Q_eq_quadratic`), hence convex. -/
+paper's: the Hessian `2H` (`hessian_fst_fst`, `hessian_fst_snd`, `hessian_snd_snd`) has the
+eigenvalues `4R'`, `4S'` (`det_hessian_sub`), which are nonnegative, so it is positive
+semidefinite (`hessian_posSemidef`), and a function with a positive semidefinite Hessian is
+convex. That last, standard, step is proved here for the case at hand: `Q` equals its
+second-order expansion (`Q_eq_quadratic`), and a quadratic function with a positive semidefinite
+matrix is convex (`Matrix.PosSemidef.convexOn_quadratic`). -/
 theorem lemma5 (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤ δ i) (k : ℕ) {u : V}
     (hu : u ≠ T.root) : ConvexOn ℝ Set.univ fun x : ℝ × ℝ => Q T δ k u x.1 x.2 := by
   have hconv :=
@@ -270,13 +277,6 @@ theorem solveEdge_counterexample :
 /-- The feasible placements on the edge above `u`: `0 ≤ x₁` and `0 ≤ x₂ ≤ l(u)`. -/
 def box (T : RootedTree V) (u : V) : Set (ℝ × ℝ) := {x | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ x.2 ≤ T.len u}
 
-/-- `Q(P(u, x₁, x₂))` is a continuous function of `(x₁, x₂)`: by Eq. (S2) it is a polynomial. -/
-private theorem l5_continuous (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
-    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V} (hu : u ≠ T.root) :
-    Continuous fun x : ℝ × ℝ => Q T δ k u x.1 x.2 := by
-  simp only [lemma3 hT δ k hδ hu]
-  fun_prop
-
 /-- The minimum of `Q(P(u, ·, ·))` over the feasible placements exists. The set `K` of the feasible
 placements `y` with `Q(y) ≤ Q(0, 0)` is closed, and bounded: at the unconstrained minimizer `x̂`,
 `Q(y) - Q(x̂) = R' ((y₁ - x̂₁) + (y₂ - x̂₂))² + S' ((y₁ - x̂₁) - (y₂ - x̂₂))²` with `R', S' > 0`, so
@@ -286,7 +286,7 @@ theorem exists_isMinOn_box (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
     (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     {u : V} (hu : u ≠ T.root) (hl : 0 ≤ T.len u) :
     ∃ x ∈ box T u, IsMinOn (fun x : ℝ × ℝ => Q T δ k u x.1 x.2) (box T u) x := by
-  have hcont := l5_continuous hT δ k hδ hu
+  have hcont := continuous_Q hT δ k hδ hu
   set e := solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)
   have hmin : ∀ y₁ y₂ : ℝ, Q T δ k u e.1 e.2.1 ≤ Q T δ k u y₁ y₂ :=
     (isMinOn_solveEdge hT δ k hδ hu).2

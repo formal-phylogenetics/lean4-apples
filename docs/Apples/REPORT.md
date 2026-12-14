@@ -23,19 +23,19 @@ Status of the formalization:
 - The Challenge `palomar/Apples/Challenge.lean` states Lemmas 2 to 5 and Theorem 1 with the
   definitions they need in Mathlib's vocabulary; Comparator accepts the Solution.
 - Two statements of the paper are false as printed and are formalized in corrected form: Eq. (3)
-  of Lemma 2 at the root (E4) and Eq. (S2) of Lemma 3 (E7, a misprint).
+  of Lemma 2 at the root (E4) and Eq. (S2) of Lemma 3 (E8, a misprint).
 - Every proof follows the paper's, except one step of Theorem 1's proof (Section 7).
 
 ## 1. Summary
 
 | Kind | Findings |
 | --- | --- |
-| Errors | E4: Eq. (3) is false at the root `1` for `b = 0`. E7: the quadratic coefficients of Eq. (S2) are misprinted. E8: "no solution iff `δ_qi ≤ 0` for some `i`" fails in its "if" direction. E10: the eigenvalues of the Hessian in Lemma 5's proof are those of `H`, not of `2H`. |
-| Gaps | E5: Lemma 2's constant time per node holds for Eq. (4) only on trees of bounded degree. E9: the rule for a zero distance in Theorem 1's proof is not optimal for `k = 0`. E6: the dynamic program's time is `Θ(b²n)`, not `Θ(bn)`. |
+| Errors | E4: Eq. (3) is false at the root `1` for `b = 0`. E8: the quadratic coefficients of Eq. (S2) are misprinted. E10: "no solution iff `δ_qi ≤ 0` for some `i`" fails in its "if" direction. E12: the eigenvalues of the Hessian in Lemma 5's proof are those of `H`, not of `2H`. |
+| Gaps | E6: Lemma 2's constant time per node holds for Eq. (4) only on trees of bounded degree. E7: the dynamic program's time is `Θ(b²n)`, not `Θ(bn)`. E9: Theorem 1's proof uses Lemma 4 without showing that a minimizer exists. E11: the rule for a zero distance is not optimal for `k = 0`. |
 | Missing hypotheses | E3: the paper's trees are phylogenetic (no node of degree two), and "`2n − 3` placements" holds only for binary trees. |
-| Overstatement | E11: the hybrid selection's `Θ(n log log n)` holds as the cost of a selection, not as a bound on the task. |
+| Overstatement | E5: the hybrid selection's `Θ(n log log n)` holds as the cost of a selection, not as a bound on the task. |
 | Citations | E1: the NP-completeness of least squares is cited to the wrong paper. E2: the Jukes–Cantor correction lacks its minus sign. |
-| Typos | E12. |
+| Typos | E13. |
 | Redundant hypotheses | None. |
 | Use of cited results | No cited result is used in a proof. |
 
@@ -106,7 +106,15 @@ formalization states Eq. (3) at every node that is not a leaf, and at the root f
 (`Apples.lemma2_eq3`). The value at the root is never used, and the lemma's conclusion, that the
 values `S(a, b, u)` for `u ≠ 1` and `R(a, b, u)` are computed by two traversals, holds.
 
-### E5. The cost of Eq. (4) (Lemma 2, appendix lines 785–789)
+### E5. The selection of the hybrid criterion (p. 569)
+
+"we first select the top `log₂(n)` edges with minimum `Q(P(u, x₁, x₂))` values (this requires
+`Θ(n log log n)` time)". The paper does not describe the selection. Read as the cost of a selection
+from above, it holds (Section 6). As a bound from below on the task it would not: the `m` smallest
+of `N` values can be found with `O(N)` comparisons, by linear-time selection and a sort of the `m`
+values found.
+
+### E6. The cost of Eq. (4) (Lemma 2, appendix lines 785–789)
 
 "A post-order traversal on T* can compute S(a,b,u), and a subsequent pre-order traversal can
 compute R(a,b,u), both in constant time and using constant memory per node." Eq. (4) sums over the
@@ -118,7 +126,7 @@ over the siblings is `S(a, b, p(u))` less the term of `u` (`Apples.lemma2_eq4_pa
 Eq. (3) at `p(u)`), which takes constant time on any tree. The formalization's program computes it
 so (Section 7), and Theorem 1 holds on every phylogenetic tree.
 
-### E6. The time of the dynamic program in `b` (Lemma 2, appendix lines 787–789)
+### E7. The time of the dynamic program in `b` (Lemma 2, appendix lines 787–789)
 
 "Thus, time and memory complexity of this dynamic programming is `Θ(bn)`, which translates to
 `Θ(n)` in least squares setting, where `b ≤ 2`." The memory is `Θ(bn)`: a row holds one entry for
@@ -126,7 +134,7 @@ each `b' ≤ b` (`Apples.sPass_space`). The time of the recursions as written is
 `b'` is a sum of `b' + 1` terms (`Apples.sPass_time`, `Apples.le_sPass_time`). For `b ≤ 2` both are
 `Θ(n)`, which is what the lemma claims.
 
-### E7. Eq. (S2) (Lemma 3, appendix line 792)
+### E8. Eq. (S2) (Lemma 3, appendix line 792)
 
 The printed quadratic terms are `(x₁ + x₂)² R(−k, 1, u)` and `(x₁ + l(u) − x₂)² S(−k, 1, u)`.
 Expanding Eq. (S1), the coefficient of each square is the sum of the weights: `R'(−k, u)` and
@@ -136,7 +144,20 @@ Expanding Eq. (S1), the coefficient of each square is the sum of the weights: `R
 (`Apples.lemma3_printed_counterexample`). An obvious misprint, with one reading: the formalization
 states the corrected Eq. (S2) (`Apples.lemma3`), and Lemma 3 holds.
 
-### E8. "No solution iff `δ_qi ≤ 0`" (Theorem 1's proof, appendix lines 813–814)
+### E9. The optimum on an edge exists (Theorem 1's proof, appendix lines 809–811)
+
+"we first optimize `Q(P(u, x₁, x₂))` for all `u ∈ V ∖ {1}`. By Lemma 4, this task requires only
+constant time after the precomputations." Lemma 4 says that a minimizer satisfies Eq. (5): it
+identifies the optimum only once a minimizer is known to exist, and the paper does not show that one
+does. It does, when every weight is defined (`k = 0`, or every `δ_qi > 0`): by Eq. (S2), at the
+solution `x̂` of Eq. (5),
+`Q(y) − Q(x̂) = R'(−k, u)((y₁ − x̂₁) + (y₂ − x̂₂))² + S'(−k, u)((y₁ − x̂₁) − (y₂ − x̂₂))²`
+(`Apples.Q_sub_Q_of_normal`) with `R'`, `S' > 0`, so the sets `{Q ≤ c}` are bounded; they are
+closed, and a minimizer exists (`Apples.exists_isMin_Q`). The formalization then follows the
+paper: by Lemma 4 the minimizer solves Eq. (5), whose solution is unique, and it is the point that
+the algorithm computes (`Apples.isMinOn_solveEdge`). Theorem 1 holds.
+
+### E10. "No solution iff `δ_qi ≤ 0`" (Theorem 1's proof, appendix lines 813–814)
 
 "Note that the system of equations (shown in Lemma 4) will not have a solution iff `δ_qi ≤ 0` for
 some `i`." The "only if" holds: when every `δ_qi > 0`, `det H = 4R'(−k, u) S'(−k, u) > 0`
@@ -145,7 +166,7 @@ count leaves, and the system has one solution whatever the distances, zero ones 
 (`Apples.det_pos_of_k_eq_zero`, with `Apples.existsUnique_iff_det_ne_zero`). For `k ≥ 1` a weight
 `δ_qi^{−k}` is not defined at `δ_qi = 0`. Theorem 1 is not affected.
 
-### E9. The rule for a zero distance (Theorem 1's proof, line 815; Lemma 4's proof, lines 803–806)
+### E11. The rule for a zero distance (Theorem 1's proof, line 815; Lemma 4's proof, lines 803–806)
 
 When some `δ_qi = 0`, "we make `q` sister to `i`", placing `q` on the pendant edge of `i` with
 `x₁ = 0` and `x₂ = l(i)`, at distance `0` from `i` (`Apples.RootedTree.place_dist_self_leaf`). For
@@ -153,25 +174,17 @@ When some `δ_qi = 0`, "we make `q` sister to `i`", placing `q` on the pendant e
 defined and the rule need not be optimal: on the tree with two leaves, with `δ_q0 = 3` and
 `δ_q1 = 0`, it gives error `4`, and the placement `x₁ = 1`, `x₂ = 2` gives `0`
 (`Apples.zero_rule_counterexample`). Theorem 1 holds for `k = 0` with any distances: the
-formalization's program solves Eq. (5), which has one solution then (E8), and does not use the rule
+formalization's program solves Eq. (5), which has one solution then (E10), and does not use the rule
 (`Apples.theorem1`).
 
-### E10. The eigenvalues of the Hessian (Lemma 5's proof, line 817)
+### E12. The eigenvalues of the Hessian (Lemma 5's proof, line 817)
 
 "Eigenvalues of the Hessian matrix of `Q(P(u, x₁, x₂))` are `2R'(−k, u)` and `2S'(−k, u)`." The
 Hessian is `2H` (`Apples.hessian_fst_fst`, `Apples.hessian_fst_snd`, `Apples.hessian_snd_snd`), with
 eigenvalues `4R'(−k, u)` and `4S'(−k, u)` (`Apples.det_hessian_sub`); `2R'` and `2S'` are the
 eigenvalues of `H`. Their sign, which is what the proof uses, is the same, and Lemma 5 holds.
 
-### E11. The selection of the hybrid criterion (p. 569)
-
-"we first select the top `log₂(n)` edges with minimum `Q(P(u, x₁, x₂))` values (this requires
-`Θ(n log log n)` time)". The paper does not describe the selection. Read as the cost of a selection
-from above, it holds (Section 6). As a bound from below on the task it would not: the `m` smallest
-of `N` values can be found with `O(N)` comparisons, by linear-time selection and a sort of the `m`
-values found.
-
-### E12. Typos
+### E13. Typos
 
 - Line 778: "given the condition `u ≠ 1`" is the condition `u ∉ {1, 1'}` of Eq. (4).
 - Line 780: "For `u ∉ L ∖ {1}`, since `d_ii = 0`, we have `S(a, b, u) = 0`" is for `u ∈ L ∖ {1}`.
@@ -231,13 +244,18 @@ None of the paper's statements carries a hypothesis that its proof does not use.
 - **The Jukes–Cantor model** enters only through the proportion `¾ (1 − e^{−4d/3})` of differing
   sites at distance `d` (`Apples.jcP`), as Jukes and Cantor give it.
 
-Corrected statements: Eq. (3) at the root (E4) and Eq. (S2) (E7).
+Corrected statements: Eq. (3) at the root (E4) and Eq. (S2) (E8).
+
+Some Lean statements hold more generally than the paper states them: `Apples.isMinOn_length_iff`
+(the minimum evolution criterion), `Apples.RootedTree.place_length` and
+`Apples.RootedTree.place_dist_node` do not need the backbone to be a tree, and
+`Apples.deltaError_nonneg` holds for any family of bipartitions of the true tree.
 
 ## 7. Departures from the paper's proofs
 
 | Result | The paper's argument | The formalization's | Why it is necessary | E-item |
 | --- | --- | --- | --- | --- |
-| Theorem 1, the pre-order traversal of Lemma 2 | Eq. (4), with the sum over the siblings of `u`, in constant time per node | Eq. (4) with the sum over the siblings taken as `S(a, b, p(u))` less the term of `u` (`Apples.lemma2_eq4_parent`), in `Apples.rPass` | The paper's step is not constant time on trees of unbounded degree, and Theorem 1's `Θ(n)` fails with it on stars; the repair keeps the traversal and Eq. (4) | E5 |
+| Theorem 1, the pre-order traversal of Lemma 2 | Eq. (4), with the sum over the siblings of `u`, in constant time per node | Eq. (4) with the sum over the siblings taken as `S(a, b, p(u))` less the term of `u` (`Apples.lemma2_eq4_parent`), in `Apples.rPass` | The paper's step is not constant time on trees of unbounded degree, and Theorem 1's `Θ(n)` fails with it on stars; the repair keeps the traversal and Eq. (4) | E6 |
 
 Every other proof follows the paper's. The route check confirms that each proof uses the results
 that the paper's proof cites, except the differences recorded, with their reasons, in
@@ -245,7 +263,56 @@ that the paper's proof cites, except the differences recorded, with their reason
 
 ## 8. What each result depends on
 
-<!-- Generated from scripts/Audit.lean. -->
+From `scripts/Audit.lean`: no result uses a result from prior work, and every declaration of the
+library depends only on `propext`, `Classical.choice` and `Quot.sound`.
+
+| Result | Lean | Results from prior work used |
+| --- | --- | --- |
+| S'(0, u) = \|g(u)\| | `Apples.S_zero_zero` | – |
+| JC69 correction, p. 567 | `Apples.printed_jc_neg` | – |
+| P induces T: lengths | `Apples.RootedTree.place_dist_node` | – |
+| P induces T: topology | `Apples.RootedTree.place_clusters_restrict` | – |
+| 2n - 3 placements (binary) | `Apples.RootedTree.card_edges_of_binary` | – |
+| At most 2n - 3 placements | `Apples.RootedTree.card_edges_le` | – |
+| Naive algorithm: LSPP | `Apples.naive_val` | – |
+| Naive algorithm: Θ(n²) | `Apples.naive_time` | – |
+| Thm 1 | `Apples.theorem1` | – |
+| Thm 1 needs phylogenetic trees | `Apples.apples_time_pathTree` | – |
+| Lemma 2, Eq. (3) | `Apples.lemma2_eq3` | – |
+| Lemma 2, Eq. (3), leaves | `Apples.lemma2_eq3_leaf` | – |
+| Lemma 2, Eq. (3) at the root | `Apples.lemma2_eq3_root_counterexample` | – |
+| Lemma 2, Eq. (4) | `Apples.lemma2_eq4` | – |
+| Lemma 2, Eq. (4), base | `Apples.lemma2_eq4_base` | – |
+| Lemma 2, sibling terms | `Apples.sum_card_siblings_star` | – |
+| Lemma 2, time | `Apples.lemma2_time` | – |
+| Lemma 2, Θ(b²n) | `Apples.le_sPass_time` | – |
+| Eq. (S1) | `Apples.Q_eq_S1` | – |
+| Lemma 3, Eq. (S2) | `Apples.lemma3` | – |
+| Lemma 3, Eq. (S2) as printed | `Apples.lemma3_printed_counterexample` | – |
+| Error in constant time | `Apples.evalQ_spec` | – |
+| Lemma 4 | `Apples.lemma4` | – |
+| det H > 0 | `Apples.det_pos` | – |
+| Unique solution iff full rank | `Apples.existsUnique_iff_det_ne_zero` | – |
+| No solution iff δ ≤ 0: k = 0 | `Apples.det_pos_of_k_eq_zero` | – |
+| Zero-distance rule, k = 0 | `Apples.zero_rule_counterexample` | – |
+| Solution outside the constraints | `Apples.solveEdge_counterexample` | – |
+| Lemma 5 | `Apples.lemma5` | – |
+| Lemma 5, eigenvalues | `Apples.det_hessian_sub` | – |
+| Optimal boundary points | `Apples.mem_boundary_of_isMinOn_box` | – |
+| Optimal boundary points: procedure | `Apples.isMinOn_solveEdgeBox` | – |
+| ME is argmin x₁ | `Apples.isMinOn_length_iff` | – |
+| Hybrid: O(n log log n) | `Apples.hybrid_selection_time` | – |
+| Eq. (6): Δe ≥ 0 | `Apples.deltaError_nonneg` | – |
+| De novo Δe > 0 | `Apples.deltaError_denovo_pos` | – |
+| Fig. 3 | `Apples.fig3_log` | – |
+| Fig. 4 | `Apples.fig4_log` | – |
+| Fig. 4, error | `Apples.fig4_log_error` | – |
+
+The route check (`scripts/route_check.py`) finds that every proof uses the results that the paper's
+proof cites, except the differences recorded, each with its reason, in
+`docs/Apples/route_differences.tsv`: the departure of Section 7, and steps that the paper leaves
+implicit (Lemma 5's Hessian is that of Eq. (S1); the constraints use Lemmas 3 and 4; the delta error
+uses that `P` induces `T`; the naive algorithm's count of edges goes through the count of nodes).
 
 ## 9. Not formalized
 
@@ -260,3 +327,50 @@ that the paper's proof cites, except the differences recorded, with their reason
 ## 10. The paper in the literature
 
 ## 11. What's next
+
+### Open directions
+
+- **The paper's own questions** (Discussion, p. 576) are experimental: combining APPLES with other
+  alignment-free distances, computing log-det or GTR distances from genome skims, scaling to many
+  queries, and estimating model parameters on the backbone. None is a mathematical statement.
+- **Accuracy under noisy distances.** With exact tree distances the least-squares placement has
+  error `0` at the true placement, which is then optimal; how far the distances may be from tree
+  distances before the optimal edge changes, as a function of the shortest edge and of the weights
+  `δ^{−k}`, is not studied in the paper (the analogue of the safety radius of distance methods).
+- **Consistency from sequences.** For distances corrected under a model (the paper's JC69, E2), the
+  sequence length that makes the least-squares placement correct with high probability.
+- **Many queries.** The paper places each query independently. Placing several queries jointly,
+  with each one able to attach to the others' edges, is a least-squares fitting problem whose
+  complexity the paper does not address.
+
+### Simpler proofs
+
+- **The optimum on an edge, without calculus.** Eq. (S2) gives, at the solution `x̂` of Eq. (5),
+  `Q(y) − Q(x̂) = R'((y₁ − x̂₁) + (y₂ − x̂₂))² + S'((y₁ − x̂₁) − (y₂ − x̂₂))²`. This shows at once that
+  a minimizer exists, that it is unique and that it is the solution of Eq. (5): it would replace
+  the derivatives of Lemma 4 and the convexity of Lemma 5 for the unconstrained problem. The
+  identity is checked in Lean (`Apples.Q_sub_Q_of_normal`); the formalization uses it only for the
+  existence of a minimizer, and follows the paper through Lemma 4.
+- **Convexity without the Hessian.** By Eq. (S1), `Q(P(u, x₁, x₂))` is a sum of nonnegative
+  multiples of squares of affine functions of `(x₁, x₂)`, each convex: Lemma 5 needs no Hessian. On
+  paper only; the formalization follows the paper's argument through the Hessian.
+- **Eq. (4) from the parent's row.** The sum over the siblings in Eq. (4) is `S(a, b, p(u))` less
+  the term of `u`, which gives Lemma 2's recursions in constant time per node on every tree.
+  Checked in Lean (`Apples.lemma2_eq4_parent`), and used by the program (Section 7).
+- **The hybrid selection in linear time.** The `⌈log₂ n⌉` smallest errors are found in `O(n)`
+  comparisons by linear-time selection and a sort of the values selected (E5). On paper only.
+
+### The formalization
+
+- `Apples/Basic/` holds `Finset.sum_symmDiff` and `Matrix.PosSemidef.convexOn_quadratic`, which
+  depend only on Mathlib and could be contributed to it (`Apples/Basic/README.md`).
+- The rooted trees given by parents (`Apples.RootedTree`) are a representation that the papers on
+  placement share; with a bridge to the split families of lean4-phylogenetics
+  (`Phylogenetics.IsUnrootedTree`), they could move to the library of the placement papers.
+- The cost semantics is CSLib's time monad (`Apples.Run.toTimeM`); the costs of folds
+  (`Apples/Algorithm/RunLemmas.lean`) could be contributed to CSLib.
+- The Jukes–Cantor proportion of differing sites is taken as Jukes and Cantor give it
+  (`Apples.jcP`); deriving it from the model's rate matrix belongs to the collection's sequence
+  models.
+- The minimum evolution insertion of Desper and Gascuel (2002), which the paper compares with
+  its own, and the divide-and-conquer placement of APPLES-2 are natural next formalizations.

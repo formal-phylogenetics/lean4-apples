@@ -41,8 +41,8 @@ variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V}
 given in post-order, with `k = 0` or all distances `δ_qi > 0`, `apples` returns an optimal
 placement with between `n` and `(900 + 6k) n` operations and between `n` and `36 n` memory cells.
 
-Departures from the paper (`apples_val`): the sum over the siblings in Eq. (4) is computed from the
-parent's row of `S`, and the optimum on an edge is shown to solve Eq. (5) by Eq. (S2). -/
+Departure from the paper (`apples_val`): the sum over the siblings in Eq. (4) is computed from the
+parent's row of `S`. -/
 theorem theorem1 (hT : T.IsPhylogenetic) {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
     (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) :
     ∃ u x₁ x₂, (apples T ord δ k).val = some (u, x₁, x₂) ∧ u ≠ T.root ∧

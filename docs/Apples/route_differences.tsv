@@ -2,7 +2,6 @@
 # (docs/Apples/paper_routes.tsv), each with its reason. Columns: label, the difference (-X: the
 # paper's proof cites X and the Lean proof does not use it; +X: the Lean proof uses X and the
 # paper's argument does not reach it), the reason.
-thm:1	-lem:4	Departure (report, Section 7; E9): the paper takes the optimum on each edge from Lemma 4, a necessary condition for a minimizer, without showing that a minimizer exists. The formal proof shows that the solution of Eq. (5) minimizes Q, since by Eq. (S2) Q(y) - Q(x) is R'((y1-x1)+(y2-x2))^2 + S'((y1-x1)-(y2-x2))^2 (Q_sub_Q_of_normal): this proves the existence that the argument lacks and its conclusion together.
 lem:5	+eq:S1	The Hessian whose eigenvalues the proof gives is that of Q written as in Eq. (S1); the proof computes it without citing the equation.
 txt:naive	-txt:count	The 2n - 3 branches enter as the bound on the number of nodes, |V| + 2 <= 2n (RootedTree.card_add_two_le), from which the count of placements follows.
 txt:boundary	+eq:S1	Through Lemma 3, below.

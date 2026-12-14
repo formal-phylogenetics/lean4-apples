@@ -5,6 +5,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.Instances.Real.Lemmas
 
 /-! # Lemma 4: the optimal placement on an edge
 
@@ -19,9 +21,12 @@ for some `i`" (`prf:thm1-iff`). The "only if" holds (`det_pos`). The "if" does n
 the weights are all `1`, `R'(0, u)` and `S'(0, u)` count leaves, and the system has one solution
 whatever the distances, zero included (`det_pos_of_k_eq_zero`).
 
-That the solution of Eq. (5) is the minimizer, which Theorem 1 uses, is the convexity of Lemma 5,
-in the form `Q(y) - Q(x̂) = R' ((y₁ - x̂₁) + (y₂ - x̂₂))² + S' ((y₁ - x̂₁) - (y₂ - x̂₂))²` at a
-solution `x̂` (`Q_sub_Q_of_normal`), which Eq. (S2) gives.
+The proof of Theorem 1 takes the optimum on each edge from Lemma 4. Lemma 4 identifies a minimizer;
+that one exists is not shown in the paper. It does (`exists_isMin_Q`): by Eq. (S2),
+`Q(y) - Q(x̂) = R' ((y₁ - x̂₁) + (y₂ - x̂₂))² + S' ((y₁ - x̂₁) - (y₂ - x̂₂))²` at the solution `x̂`
+of Eq. (5) (`Q_sub_Q_of_normal`), so the sets `{Q ≤ c}` are bounded, and closed. With Lemma 4 and
+the uniqueness of the solution of Eq. (5), the point of `solveEdge` is then the minimizer
+(`isMinOn_solveEdge`).
 
 ## Main results
 
@@ -29,7 +34,9 @@ solution `x̂` (`Q_sub_Q_of_normal`), which Eq. (S2) gives.
 * `lemma4`: a minimizer satisfies Eq. (5).
 * `det_H`, `S_neg_zero_pos`, `R_neg_zero_pos`, `det_pos`: `det H = 4 R' S' > 0`.
 * `normal_iff`: the solutions of Eq. (5) are the point of `solveEdge`.
-* `Q_sub_Q_of_normal`, `isMinOn_solveEdge`: that point minimizes `Q(P(u, ·, ·))`.
+* `Q_sub_Q_of_normal`: `Q(y) - Q(x̂)` at a solution `x̂` of Eq. (5).
+* `continuous_Q`, `exists_isMin_Q`: a minimizer exists.
+* `isMinOn_solveEdge`: by Lemma 4, it is the point of `solveEdge`.
 * `existsUnique_iff_det_ne_zero`: one solution exactly when `H` has full rank.
 * `det_pos_of_k_eq_zero`: for `k = 0`, one solution for all distances.
 * `zero_rule_counterexample`: for `k = 0`, placing `q` at a leaf at distance `0` need not be
@@ -245,29 +252,87 @@ theorem Q_sub_Q_of_normal (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 
   rw [lemma3 hT δ k hδ hu, lemma3 hT δ k hδ hu]
   linear_combination (2 * (y₁ - x₁)) * h₁ + (2 * (y₂ - x₂)) * h₂
 
-/-- **The point of `solveEdge` minimizes** `Q(P(u, x₁, x₂))`, and its third component is the
-minimum, by Eq. (S2).
+/-- `Q(P(u, x₁, x₂))` is continuous in `(x₁, x₂)`: by Eq. (S2) it is a polynomial. -/
+theorem continuous_Q (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V} (hu : u ≠ T.root) :
+    Continuous fun x : ℝ × ℝ => Q T δ k u x.1 x.2 := by
+  simp only [lemma3 hT δ k hδ hu]
+  fun_prop
 
-Departure from the paper: the proof of Theorem 1 takes the optimum on an edge from Lemma 4, which
-says only that a minimizer satisfies Eq. (5), and does not show that a minimizer exists. Here the
-solution of Eq. (5) is shown to be a minimizer, since by Eq. (S2) `Q(y) - Q(x̂)` is a sum of squares
-with positive weights (`Q_sub_Q_of_normal`): this proves the existence and the conclusion together.
--/
-theorem isMinOn_solveEdge (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
-    {u : V} (hu : u ≠ T.root) :
+/-- **A minimizer of `Q(P(u, ·, ·))` exists**, the step that the proof of Theorem 1 leaves out
+when it takes the optimum on an edge from Lemma 4. The set `K` of the placements `y` with
+`Q(y) ≤ Q(0, 0)` contains `(0, 0)`, is closed, and is bounded: at the solution `x̂` of Eq. (5),
+`Q(y) - Q(x̂) = R' ((y₁ - x̂₁) + (y₂ - x̂₂))² + S' ((y₁ - x̂₁) - (y₂ - x̂₂))²` (Eq. (S2)) with
+`R', S' > 0`. A minimizer of `Q` on the compact set `K` is a minimizer. -/
+theorem exists_isMin_Q (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V} (hu : u ≠ T.root) :
+    ∃ x : ℝ × ℝ, ∀ y₁ y₂ : ℝ, Q T δ k u x.1 x.2 ≤ Q T δ k u y₁ y₂ := by
+  have hcont := continuous_Q hT δ k hδ hu
+  set e := solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)
+  obtain ⟨h₁, h₂⟩ := (normal_iff hT δ k hδ hu e.1 e.2.1).2 ⟨rfl, rfl⟩
+  have hR := R_neg_zero_pos hT δ k hδ hu
+  have hS := S_neg_zero_pos hT δ k hδ u
+  obtain ⟨D, hD⟩ : ∃ D, Q T δ k u 0 0 - Q T δ k u e.1 e.2.1 = D := ⟨_, rfl⟩
+  have hD0 : 0 ≤ D := by
+    rw [← hD, Q_sub_Q_of_normal hT δ k hδ hu h₁ h₂ 0 0]
+    positivity
+  obtain ⟨M, hM⟩ : ∃ M, D / R T δ (-k) 0 u + D / S T δ (-k) 0 u = M := ⟨_, rfl⟩
+  have hM0 : 0 ≤ M := hM ▸ by positivity
+  let K : Set (ℝ × ℝ) := {y | Q T δ k u y.1 y.2 ≤ Q T δ k u 0 0}
+  have hKsub :
+      K ⊆ Set.Icc (e.1 - M - 1) (e.1 + M + 1) ×ˢ Set.Icc (e.2.1 - M - 1) (e.2.1 + M + 1) := by
+    intro y hy
+    have hy' : Q T δ k u y.1 y.2 ≤ Q T δ k u 0 0 := by
+      simp only [K, Set.mem_ofPred_eq] at hy
+      exact hy
+    have hd := Q_sub_Q_of_normal hT δ k hδ hu h₁ h₂ y.1 y.2
+    have ha : ((y.1 - e.1) + (y.2 - e.2.1)) ^ 2 ≤ D / R T δ (-k) 0 u := by
+      rw [le_div_iff₀ hR]
+      nlinarith [mul_nonneg hS.le (sq_nonneg ((y.1 - e.1) - (y.2 - e.2.1)))]
+    have hb : ((y.1 - e.1) - (y.2 - e.2.1)) ^ 2 ≤ D / S T δ (-k) 0 u := by
+      rw [le_div_iff₀ hS]
+      nlinarith [mul_nonneg hR.le (sq_nonneg ((y.1 - e.1) + (y.2 - e.2.1)))]
+    have hc₁ : (y.1 - e.1) ^ 2 ≤ M := by nlinarith [sq_nonneg (y.2 - e.2.1)]
+    have hc₂ : (y.2 - e.2.1) ^ 2 ≤ M := by nlinarith [sq_nonneg (y.1 - e.1)]
+    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;>
+      nlinarith [sq_nonneg (y.1 - e.1 - M - 1), sq_nonneg (y.1 - e.1 + M + 1),
+        sq_nonneg (y.2 - e.2.1 - M - 1), sq_nonneg (y.2 - e.2.1 + M + 1), mul_nonneg hM0 hM0]
+  have hK : IsCompact K :=
+    (isCompact_Icc.prod isCompact_Icc).of_isClosed_subset
+      (isClosed_le hcont continuous_const) hKsub
+  have h0K : ((0 : ℝ), (0 : ℝ)) ∈ K := by
+    simp only [K, Set.mem_ofPred_eq]
+    exact le_rfl
+  obtain ⟨x, -, hxmin⟩ := hK.exists_isMinOn ⟨_, h0K⟩ hcont.continuousOn
+  have hmin : ∀ y ∈ K, Q T δ k u x.1 x.2 ≤ Q T δ k u y.1 y.2 := isMinOn_iff.1 hxmin
+  refine ⟨x, fun y₁ y₂ => ?_⟩
+  have h0 := hmin _ h0K
+  by_cases hy : Q T δ k u y₁ y₂ ≤ Q T δ k u 0 0
+  · have hyK : ((y₁, y₂) : ℝ × ℝ) ∈ K := by
+      simp only [K, Set.mem_ofPred_eq]
+      exact hy
+    have h := hmin (y₁, y₂) hyK
+    dsimp only at h
+    exact h
+  · exact h0.trans (not_le.1 hy).le
+
+/-- **The point of `solveEdge` minimizes** `Q(P(u, x₁, x₂))`, and its third component is the
+minimum, by Eq. (S2). This is the use of Lemma 4 in the proof of Theorem 1: a minimizer exists
+(`exists_isMin_Q`), it solves Eq. (5) by Lemma 4, and Eq. (5) has one solution, the point of
+`solveEdge` (`normal_iff`). -/
+theorem isMinOn_solveEdge (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V} (hu : u ≠ T.root) :
     let e := solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)
     e.2.2 = Q T δ k u e.1 e.2.1 ∧ ∀ y₁ y₂ : ℝ, Q T δ k u e.1 e.2.1 ≤ Q T δ k u y₁ y₂ := by
   intro e
-  obtain ⟨h1, h2⟩ := (normal_iff hT δ k hδ hu e.1 e.2.1).2 ⟨rfl, rfl⟩
-  refine ⟨?_, fun y₁ y₂ => ?_⟩
+  refine ⟨?_, ?_⟩
   · rw [lemma3 hT δ k hδ hu]
     simp only [e, solveEdge]
     rw [show -(k : ℤ) + 1 = 1 - k by ring, show -(k : ℤ) + 2 = 2 - k by ring]
-  · have := Q_sub_Q_of_normal hT δ k hδ hu h1 h2 y₁ y₂
-    have hR := R_neg_zero_pos hT δ k hδ hu
-    have hS := S_neg_zero_pos hT δ k hδ u
-    nlinarith [mul_nonneg hR.le (sq_nonneg ((y₁ - e.1) + (y₂ - e.2.1))),
-      mul_nonneg hS.le (sq_nonneg ((y₁ - e.1) - (y₂ - e.2.1)))]
+  · obtain ⟨m, hm⟩ := exists_isMin_Q hT δ k hδ hu
+    obtain ⟨h₁, h₂⟩ := (normal_iff hT δ k hδ hu m.1 m.2).1 (lemma4 hT δ k hδ hu hm)
+    rw [← h₁, ← h₂]
+    exact hm
 
 /-- **Unique solution iff full rank** (`prf:lem4-det`): the system `A x₁ + B x₂ = r₁`,
 `B x₁ + A x₂ = r₂` of Eq. (5), with `A = R' + S'` and `B = R' - S'`, has exactly one solution
