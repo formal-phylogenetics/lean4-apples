@@ -292,7 +292,7 @@ theorem image_union_inter (S S' : Finset V) (c c' : Prop) [Decidable c] [Decidab
 
 /-- **`P` induces `T` in branch length** (`txt:induces`): the distance between two nodes of `T` is
 the same in `P(u, x₁, x₂)`. -/
-theorem place_dist_node (hT : T.IsTree) (hu : u ≠ T.root) (v w : V) :
+theorem place_dist_node (hu : u ≠ T.root) (v w : V) :
     (T.place u x₁ x₂).dist (.node v) (.node w) = T.dist v w := by
   have hmem : ∀ v, T.IsAncestor u v ↔ u ∈ T.pathToRoot v := fun v => by
     rw [mem_pathToRoot]; exact ⟨fun h => ⟨hu, h⟩, fun h => h.2⟩
@@ -404,12 +404,12 @@ def clusters (T : RootedTree V) : Finset (Finset V) := (univ.erase T.root).image
 /-- The leaves of `T` in a set of nodes of a placement tree. -/
 def restrict (A : Finset (PNode V)) : Finset V := univ.filter fun v => PNode.node v ∈ A
 
-theorem restrict_place_below_node {T : RootedTree V} (hT : T.IsTree) {u : V} (hu : u ≠ T.root) (x₁ x₂ : ℝ) (v : V) :
+theorem restrict_place_below_node {T : RootedTree V} {u : V} (hu : u ≠ T.root) (x₁ x₂ : ℝ) (v : V) :
     restrict ((T.place u x₁ x₂).below (.node v)) = T.below v := by
   ext i
   simp [restrict, mem_below, place_isLeaf_node hu, place_isAncestor_node_node]
 
-theorem restrict_place_below_t {T : RootedTree V} (hT : T.IsTree) {u : V} (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
+theorem restrict_place_below_t {T : RootedTree V} {u : V} (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
     restrict ((T.place u x₁ x₂).below .t) = T.below u := by
   ext i
   simp [restrict, mem_below, place_isLeaf_node hu, place_isAncestor_t_node]
@@ -438,11 +438,11 @@ theorem place_clusters_restrict {T : RootedTree V} (hT : T.IsTree) {u : V} (hu :
     exact (below_nonempty hT v).ne_empty hv
   rw [clusters, place_root, herase, Finset.image_image, Finset.image_insert, Finset.image_insert,
     Finset.image_image]
-  simp only [Function.comp_apply, restrict_place_below_q, restrict_place_below_t hT hu]
+  simp only [Function.comp_apply, restrict_place_below_q, restrict_place_below_t hu]
   have : (univ.erase T.root).image ((restrict ∘ (T.place u x₁ x₂).below) ∘ PNode.node) =
       T.clusters := by
     rw [clusters]
-    exact Finset.image_congr fun v _ => restrict_place_below_node hT hu x₁ x₂ v
+    exact Finset.image_congr fun v _ => restrict_place_below_node hu x₁ x₂ v
   rw [this, Finset.insert_eq_of_mem hmem, Finset.erase_insert hempty]
 
 end RootedTree

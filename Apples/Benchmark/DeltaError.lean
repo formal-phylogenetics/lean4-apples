@@ -135,18 +135,18 @@ theorem deltaError_denovo_pos :
   intro hmem
   obtain ⟨x, hx, hxeq⟩ := Finset.mem_image.1 hmem
   have hres := congrArg RootedTree.restrict hxeq
-  rw [RootedTree.restrict_place_below_node hT h1] at hres
+  rw [RootedTree.restrict_place_below_node h1] at hres
   cases x with
   | q =>
     rw [RootedTree.restrict_place_below_q] at hres
     rw [← hres] at h2
     simp at h2
   | t =>
-    rw [RootedTree.restrict_place_below_t hT h3] at hres
+    rw [RootedTree.restrict_place_below_t h3] at hres
     rw [← hres, dn_mem_below] at h2
     exact absurd h2 (by decide)
   | node v =>
-    rw [RootedTree.restrict_place_below_node hT h3] at hres
+    rw [RootedTree.restrict_place_below_node h3] at hres
     have hv : v ≠ 0 := by
       rintro rfl
       simp only [Finset.mem_erase, RootedTree.place_root] at hx

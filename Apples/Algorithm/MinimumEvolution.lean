@@ -24,7 +24,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V}
 /-- **Minimum evolution is `argmin_u x₁`** (`txt:me`): for any values `x₁(v)`, `x₂(v)` on the
 edges, a node `u` minimizes the total length of `P(v, x₁(v), x₂(v))` over the nodes `v` other than
 the root exactly when it minimizes `x₁(v)`. -/
-theorem isMinOn_length_iff (hT : T.IsTree) (x₁ x₂ : V → ℝ) {u : V} (hu : u ≠ T.root) :
+theorem isMinOn_length_iff (x₁ x₂ : V → ℝ) {u : V} (hu : u ≠ T.root) :
     IsMinOn (fun v => (T.place v (x₁ v) (x₂ v)).length) {v | v ≠ T.root} u ↔
       IsMinOn x₁ {v | v ≠ T.root} u := by
   have hlen : ∀ v ∈ {v : V | v ≠ T.root},

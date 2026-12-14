@@ -122,7 +122,7 @@ theorem sPass_space (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : List V) :
     rfl
 
 /-- **The time of the dynamic program grows with the square of `B`** (`prf:lem2-cost`). -/
-theorem le_sPass_time (hT : T.IsTree) {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
+theorem le_sPass_time {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
     (as : List ℤ) (B : ℕ) :
     (Fintype.card V - 1) * as.length * (B + 1) ^ 2 ≤ (sPass T δ as B ord).time := by
   rw [sPass_time hord]
