@@ -262,7 +262,30 @@ theorem isMinOn_solveEdge (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 
 when the determinant `A² - B²` of its matrix is not zero. -/
 theorem existsUnique_iff_det_ne_zero (A B r₁ r₂ : ℝ) :
     (∃! x : ℝ × ℝ, A * x.1 + B * x.2 = r₁ ∧ B * x.1 + A * x.2 = r₂) ↔ A * A - B * B ≠ 0 := by
-  sorry
+  constructor
+  · -- If `A² = B²`, then `A = B` or `A = -B`, and `(1, -1)` or `(1, 1)` is in the kernel: adding it
+    -- to a solution gives another.
+    rintro ⟨x, ⟨hx₁, hx₂⟩, huniq⟩ hdet
+    have hAB : (A - B) * (A + B) = 0 := by linear_combination hdet
+    rcases mul_eq_zero.1 hAB with h | h
+    · have := huniq (x.1 + 1, x.2 - 1)
+        ⟨by linear_combination hx₁ + h, by linear_combination hx₂ - h⟩
+      simpa using congrArg Prod.fst this
+    · have := huniq (x.1 + 1, x.2 + 1)
+        ⟨by linear_combination hx₁ + h, by linear_combination hx₂ + h⟩
+      simpa using congrArg Prod.fst this
+  · -- Cramer's rule.
+    intro hdet
+    refine ⟨((A * r₁ - B * r₂) / (A * A - B * B), (A * r₂ - B * r₁) / (A * A - B * B)),
+      ⟨?_, ?_⟩, fun y ⟨hy₁, hy₂⟩ => Prod.ext ?_ ?_⟩
+    · rw [mul_div_assoc', mul_div_assoc', ← add_div, div_eq_iff hdet]
+      ring
+    · rw [mul_div_assoc', mul_div_assoc', ← add_div, div_eq_iff hdet]
+      ring
+    · rw [eq_div_iff hdet]
+      linear_combination A * hy₁ - B * hy₂
+    · rw [eq_div_iff hdet]
+      linear_combination A * hy₂ - B * hy₁
 
 /-- **The "if" of `prf:thm1-iff` fails**: for `k = 0` the determinant of `H` is positive for any
 distances, zero distances included, so Eq. (5) has one solution. -/
@@ -284,6 +307,9 @@ tree with two leaves, with `k = 0`, `δ_q0 = 3` and `δ_q1 = 0`, that placement 
 `0`. -/
 theorem zero_rule_counterexample :
     Q twoLeaves ![3, 0] 0 1 0 (twoLeaves.len 1) = 4 ∧ Q twoLeaves ![3, 0] 0 1 1 2 = 0 := by
-  sorry
+  constructor <;>
+  · rw [lemma3 twoLeaves_isTree _ 0 (Or.inl rfl) (by decide)]
+    simp only [twoLeaves_S, twoLeaves_R, show twoLeaves.len 1 = 1 from rfl]
+    norm_num
 
 end Apples

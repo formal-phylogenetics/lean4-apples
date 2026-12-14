@@ -7,6 +7,7 @@ public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Convex.Extrema
 public import Mathlib.Topology.Order.Basic
 
 /-! # Lemma 5: convexity, and the constraints on the branch lengths
@@ -212,22 +213,115 @@ theorem lemma5 (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤
   simp only [Function.comp_apply, LinearEquiv.coe_coe, LinearEquiv.finTwoArrow_symm_apply]
   rw [Q_eq_quadratic hT δ k hu]
 
+/-- The Hessian `2H` is positive semidefinite when `R'(-k, u) ≥ 0` and `S'(-k, u) ≥ 0`: its
+quadratic form is `x ⬝ᵥ 2H x = 2R' (x₁ + x₂)² + 2S' (x₁ - x₂)²`. -/
+private theorem l5_hessian_posSemidef (δ : V → ℝ) (k : ℕ) (u : V) (hR : 0 ≤ R T δ (-k) 0 u)
+    (hS : 0 ≤ S T δ (-k) 0 u) : (hessian T δ k u).PosSemidef := by
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x => ?_
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [hessian, Matrix.conjTranspose_apply]
+  · simp only [star_trivial, dotProduct, Matrix.mulVec, Fin.sum_univ_two, hessian,
+      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.empty_val', Matrix.cons_val_fin_one]
+    nlinarith [mul_nonneg hR (sq_nonneg (x 0 + x 1)), mul_nonneg hS (sq_nonneg (x 0 - x 1))]
+
+/-- `Q(P(u, x₁, x₂))` is convex when `R'(-k, u) ≥ 0` and `S'(-k, u) ≥ 0`: the proof of Lemma 5, with
+the sign of the eigenvalues of the Hessian taken from that of `R'` and `S'`. -/
+private theorem l5_convexOn_of_nonneg (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) {u : V}
+    (hu : u ≠ T.root) (hR : 0 ≤ R T δ (-k) 0 u) (hS : 0 ≤ S T δ (-k) 0 u) :
+    ConvexOn ℝ Set.univ fun x : ℝ × ℝ => Q T δ k u x.1 x.2 := by
+  have hconv := ((l5_hessian_posSemidef δ k u hR hS).smul
+    (a := (1 / 2 : ℝ)) (by norm_num)).convexOn_quadratic
+    ![-2 * ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - T.len u) -
+          2 * ∑ i ∈ T.leaves \ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i),
+        2 * ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - T.len u) -
+          2 * ∑ i ∈ T.leaves \ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i)]
+    (∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - T.len u) ^ 2 +
+        ∑ i ∈ T.leaves \ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i) ^ 2)
+  have h := hconv.comp_linearMap (LinearEquiv.finTwoArrow ℝ ℝ).symm.toLinearMap
+  rw [Set.preimage_univ] at h
+  refine h.congr fun x _ => ?_
+  simp only [Function.comp_apply, LinearEquiv.coe_coe, LinearEquiv.finTwoArrow_symm_apply]
+  rw [Q_eq_quadratic hT δ k hu]
+
+/-- **Lemma 5 under the hypothesis on the weights** (`lem:5`): `Q(P(u, x₁, x₂))` is convex when
+`k = 0` or every `δ_qi > 0`. With positive distances this is `lemma5`. With `k = 0` the distances
+may be negative, and the weights are all `1`: `R'(0, u)` and `S'(0, u)` are numbers of leaves,
+so the Hessian `2H` is positive semidefinite all the same. -/
+private theorem l5_convexOn (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V} (hu : u ≠ T.root) :
+    ConvexOn ℝ Set.univ fun x : ℝ × ℝ => Q T δ k u x.1 x.2 := by
+  rcases hδ with rfl | hpos
+  · exact l5_convexOn_of_nonneg hT δ 0 hu (R_neg_zero_pos hT δ 0 (Or.inl rfl) hu).le
+      (S_neg_zero_pos hT δ 0 (Or.inl rfl) u).le
+  · exact lemma5 hT δ (fun i hi => (hpos i hi).le) k hu
+
 /-- **The solution of Eq. (5) need not satisfy the constraints** (`txt:nonneg`): on the tree with
 two leaves, with `δ = 1/4` and `k = 0`, the optimal placement on the edge above the leaf `1` has
 `x₁ = -1/4`. -/
 theorem solveEdge_counterexample :
     (solveEdge 0 (twoLeaves.len 1) (fun a b => S twoLeaves (fun _ => 1 / 4) a b 1)
       (fun a b => R twoLeaves (fun _ => 1 / 4) a b 1)).1 = -1 / 4 := by
-  sorry
+  simp only [solveEdge, twoLeaves_S, twoLeaves_R, show twoLeaves.len 1 = 1 from rfl]
+  norm_num
 
 /-- The feasible placements on the edge above `u`: `0 ≤ x₁` and `0 ≤ x₂ ≤ l(u)`. -/
 def box (T : RootedTree V) (u : V) : Set (ℝ × ℝ) := {x | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ x.2 ≤ T.len u}
 
-/-- The minimum of `Q(P(u, ·, ·))` over the feasible placements exists. -/
+/-- `Q(P(u, x₁, x₂))` is a continuous function of `(x₁, x₂)`: by Eq. (S2) it is a polynomial. -/
+private theorem l5_continuous (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V} (hu : u ≠ T.root) :
+    Continuous fun x : ℝ × ℝ => Q T δ k u x.1 x.2 := by
+  simp only [lemma3 hT δ k hδ hu]
+  fun_prop
+
+/-- The minimum of `Q(P(u, ·, ·))` over the feasible placements exists. The set `K` of the feasible
+placements `y` with `Q(y) ≤ Q(0, 0)` is closed, and bounded: at the unconstrained minimizer `x̂`,
+`Q(y) - Q(x̂) = R' ((y₁ - x̂₁) + (y₂ - x̂₂))² + S' ((y₁ - x̂₁) - (y₂ - x̂₂))²` with `R', S' > 0`, so
+`(y₁ - x̂₁)² ≤ M = D / R' + D / S'`, where `D = Q(0, 0) - Q(x̂)`. A minimizer of `Q` on the compact
+set `K`, which contains `(0, 0)`, is a minimizer on the feasible set. -/
 theorem exists_isMinOn_box (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     {u : V} (hu : u ≠ T.root) (hl : 0 ≤ T.len u) :
     ∃ x ∈ box T u, IsMinOn (fun x : ℝ × ℝ => Q T δ k u x.1 x.2) (box T u) x := by
-  sorry
+  have hcont := l5_continuous hT δ k hδ hu
+  set e := solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)
+  have hmin : ∀ y₁ y₂ : ℝ, Q T δ k u e.1 e.2.1 ≤ Q T δ k u y₁ y₂ :=
+    (isMinOn_solveEdge hT δ k hδ hu).2
+  obtain ⟨h₁, h₂⟩ := (normal_iff hT δ k hδ hu e.1 e.2.1).2 ⟨rfl, rfl⟩
+  have hR := R_neg_zero_pos hT δ k hδ hu
+  have hS := S_neg_zero_pos hT δ k hδ u
+  have h0 : ((0 : ℝ), (0 : ℝ)) ∈ box T u := ⟨le_rfl, le_rfl, hl⟩
+  obtain ⟨D, hD⟩ : ∃ D, Q T δ k u 0 0 - Q T δ k u e.1 e.2.1 = D := ⟨_, rfl⟩
+  have hD0 : 0 ≤ D := hD ▸ sub_nonneg.2 (hmin 0 0)
+  obtain ⟨M, hM⟩ : ∃ M, D / R T δ (-k) 0 u + D / S T δ (-k) 0 u = M := ⟨_, rfl⟩
+  have hM0 : 0 ≤ M := hM ▸ by positivity
+  have hKsub : box T u ∩ {y | Q T δ k u y.1 y.2 ≤ Q T δ k u 0 0} ⊆
+      Set.Icc 0 (e.1 + M + 1) ×ˢ Set.Icc 0 (T.len u) := by
+    rintro y ⟨⟨hy₁, hy₂, hy₃⟩, hy⟩
+    refine ⟨⟨hy₁, ?_⟩, hy₂, hy₃⟩
+    have hy' : Q T δ k u y.1 y.2 ≤ Q T δ k u 0 0 := hy
+    have hd := Q_sub_Q_of_normal hT δ k hδ hu h₁ h₂ y.1 y.2
+    have ha : ((y.1 - e.1) + (y.2 - e.2.1)) ^ 2 ≤ D / R T δ (-k) 0 u := by
+      rw [le_div_iff₀ hR]
+      nlinarith [mul_nonneg hS.le (sq_nonneg ((y.1 - e.1) - (y.2 - e.2.1)))]
+    have hb : ((y.1 - e.1) - (y.2 - e.2.1)) ^ 2 ≤ D / S T δ (-k) 0 u := by
+      rw [le_div_iff₀ hS]
+      nlinarith [mul_nonneg hR.le (sq_nonneg ((y.1 - e.1) + (y.2 - e.2.1)))]
+    have hc : (y.1 - e.1) ^ 2 ≤ M := by nlinarith [sq_nonneg (y.2 - e.2.1)]
+    nlinarith [sq_nonneg (y.1 - e.1 - M - 1), mul_nonneg hM0 hM0]
+  have hK : IsCompact (box T u ∩ {y | Q T δ k u y.1 y.2 ≤ Q T δ k u 0 0}) := by
+    refine (isCompact_Icc.prod isCompact_Icc).of_isClosed_subset ?_ hKsub
+    exact ((isClosed_le continuous_const continuous_fst).inter
+      ((isClosed_le continuous_const continuous_snd).inter
+        (isClosed_le continuous_snd continuous_const))).inter
+      (isClosed_le hcont continuous_const)
+  have h0K : ((0 : ℝ), (0 : ℝ)) ∈ box T u ∩ {y | Q T δ k u y.1 y.2 ≤ Q T δ k u 0 0} :=
+    ⟨h0, show Q T δ k u 0 0 ≤ Q T δ k u 0 0 from le_rfl⟩
+  obtain ⟨x, hxK, hxmin⟩ := hK.exists_isMinOn ⟨_, h0K⟩ hcont.continuousOn
+  refine ⟨x, hxK.1, fun y hy => ?_⟩
+  by_cases hy' : Q T δ k u y.1 y.2 ≤ Q T δ k u 0 0
+  · exact hxmin ⟨hy, hy'⟩
+  · exact (hxmin h0K).trans (not_le.1 hy').le
 
 /-- **Optimal boundary points** (`txt:boundary`): when the unconstrained minimizer `x̂` lies
 outside the feasible set, every minimizer over the feasible set lies on its boundary:
@@ -237,7 +331,26 @@ theorem mem_boundary_of_isMinOn_box (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
     (hxh : ∀ y₁ y₂ : ℝ, Q T δ k u xh.1 xh.2 ≤ Q T δ k u y₁ y₂) (hxhC : xh ∉ box T u)
     (hxC : x ∈ box T u) (hx : IsMinOn (fun x : ℝ × ℝ => Q T δ k u x.1 x.2) (box T u) x) :
     x.1 = 0 ∨ x.2 = 0 ∨ x.2 = T.len u := by
-  sorry
+  by_contra hne
+  simp only [not_or] at hne
+  obtain ⟨h₁, h₂, h₃⟩ := hne
+  obtain ⟨hx₁, hx₂, hx₃⟩ := hxC
+  -- `x` is in the interior of the feasible set: the feasible set is a neighbourhood of `x`.
+  have hnhds : box T u ∈ nhds x := by
+    refine Filter.mem_of_superset (prod_mem_nhds (Ioi_mem_nhds (lt_of_le_of_ne hx₁ (Ne.symm h₁)))
+      (Ioo_mem_nhds (lt_of_le_of_ne hx₂ (Ne.symm h₂)) (lt_of_le_of_ne hx₃ h₃))) ?_
+    rintro y ⟨hy₁, hy₂⟩
+    exact ⟨le_of_lt hy₁, hy₂.1.le, hy₂.2.le⟩
+  -- A local minimum of the convex function `Q` (Lemma 5) is a global minimum.
+  have hglob := IsMinOn.of_isLocalMin_of_convex_univ (hx.isLocalMin hnhds)
+    (l5_convexOn hT δ k hδ hu)
+  -- Both `x` and `x̂` satisfy Eq. (5) (Lemma 4), whose solution is unique.
+  obtain ⟨e₁, e₂⟩ := (normal_iff hT δ k hδ hu x.1 x.2).1
+    (lemma4 hT δ k hδ hu fun y₁ y₂ => hglob (y₁, y₂))
+  obtain ⟨f₁, f₂⟩ := (normal_iff hT δ k hδ hu xh.1 xh.2).1 (lemma4 hT δ k hδ hu hxh)
+  apply hxhC
+  rw [show xh = x from Prod.ext (f₁.trans e₁.symm) (f₂.trans e₂.symm)]
+  exact ⟨hx₁, hx₂, hx₃⟩
 
 /-- The optimal feasible placement on the edge above `u`, from the rows of `S` and `R` at `u` and
 `l(u)`: the unconstrained optimum when it is feasible, and otherwise the best of the minimizers on
@@ -263,12 +376,150 @@ def solveEdgeBox (k : ℕ) (l : ℝ) (Su Ru : ℤ → ℕ → ℝ) : ℝ × ℝ 
     let best₁₂ := if value c₁ ≤ value c₂ then c₁ else c₂
     if value best₁₂ ≤ value c₃ then best₁₂ else c₃
 
+/-- On `[0, l]`, the quadratic `A t² - 2 r t` with `A > 0` is least at its stationary point `r / A`
+clamped to `[0, l]`: with `s = r / A`, it is `A ((t - s)² - s²)`, and the clamped point is the
+point of `[0, l]` nearest to `s`. -/
+private theorem l5_clamp_le {A r l t : ℝ} (hA : 0 < A) (ht : 0 ≤ t) (htl : t ≤ l) :
+    A * max 0 (min l (r / A)) ^ 2 - 2 * r * max 0 (min l (r / A)) ≤ A * t ^ 2 - 2 * r * t := by
+  have hr : r = A * (r / A) := (mul_div_cancel₀ r hA.ne').symm
+  generalize r / A = s at hr ⊢
+  subst hr
+  have key : (max 0 (min l s) - s) ^ 2 ≤ (t - s) ^ 2 := by
+    rcases le_total s 0 with hs | hs
+    · rw [min_eq_right (hs.trans (ht.trans htl)), max_eq_left hs]
+      nlinarith
+    · rcases le_total s l with hsl | hsl
+      · rw [min_eq_right hsl, max_eq_right hs]
+        nlinarith [sq_nonneg (t - s)]
+      · rw [min_eq_left hsl, max_eq_right (ht.trans htl)]
+        nlinarith
+  nlinarith [mul_le_mul_of_nonneg_left key hA.le]
+
+/-- On `[0, ∞)`, the quadratic `A t² - 2 r t` with `A > 0` is least at `max 0 (r / A)`. -/
+private theorem l5_clamp_le' {A r t : ℝ} (hA : 0 < A) (ht : 0 ≤ t) :
+    A * max 0 (r / A) ^ 2 - 2 * r * max 0 (r / A) ≤ A * t ^ 2 - 2 * r * t := by
+  have hr : r = A * (r / A) := (mul_div_cancel₀ r hA.ne').symm
+  generalize r / A = s at hr ⊢
+  subst hr
+  have key : (max 0 s - s) ^ 2 ≤ (t - s) ^ 2 := by
+    rcases le_total s 0 with hs | hs
+    · rw [max_eq_left hs]
+      nlinarith
+    · rw [max_eq_right hs]
+      nlinarith [sq_nonneg (t - s)]
+  nlinarith [mul_le_mul_of_nonneg_left key hA.le]
+
+/-- The best of three candidates for the value `v`, as `solveEdgeBox` chooses it: the better of
+the first two, unless the third is strictly better. -/
+private def l5_best (v : ℝ × ℝ → ℝ) (c₁ c₂ c₃ : ℝ × ℝ) : ℝ × ℝ :=
+  if v (if v c₁ ≤ v c₂ then c₁ else c₂) ≤ v c₃ then (if v c₁ ≤ v c₂ then c₁ else c₂) else c₃
+
+/-- The best of three candidates is one of them, and its value is at most that of each. -/
+private theorem l5_best_spec (v : ℝ × ℝ → ℝ) {s : Set (ℝ × ℝ)} {c₁ c₂ c₃ : ℝ × ℝ} (h₁ : c₁ ∈ s)
+    (h₂ : c₂ ∈ s) (h₃ : c₃ ∈ s) :
+    l5_best v c₁ c₂ c₃ ∈ s ∧ v (l5_best v c₁ c₂ c₃) ≤ v c₁ ∧ v (l5_best v c₁ c₂ c₃) ≤ v c₂ ∧
+      v (l5_best v c₁ c₂ c₃) ≤ v c₃ := by
+  unfold l5_best
+  split_ifs <;> refine ⟨by assumption, ?_, ?_, ?_⟩ <;> linarith
+
+/-- `solveEdgeBox`, written with a function `v` equal to its value function, and with
+`A = R' + S'`, `B = R' - S'` and the right-hand sides `r₁`, `r₂` of Eq. (5) named. -/
+private theorem l5_solveEdgeBox_eq (k : ℕ) (l : ℝ) (Su Ru : ℤ → ℕ → ℝ) (v : ℝ × ℝ → ℝ)
+    (hv : ∀ x : ℝ × ℝ, Ru (-(k : ℤ) + 2) 0 + Su (-(k : ℤ) + 2) 0 + Ru (-(k : ℤ)) 2 +
+      Su (-(k : ℤ)) 2 + 2 * (x.1 + x.2) * (Ru (-(k : ℤ)) 1 - Ru (-(k : ℤ) + 1) 0) +
+      2 * (x.1 + l - x.2) * (Su (-(k : ℤ)) 1 - Su (-(k : ℤ) + 1) 0) +
+      (x.1 + x.2) ^ 2 * Ru (-(k : ℤ)) 0 + (x.1 + l - x.2) ^ 2 * Su (-(k : ℤ)) 0 -
+      2 * Ru (-(k : ℤ) + 1) 1 - 2 * Su (-(k : ℤ) + 1) 1 = v x)
+    {A B r₁ r₂ : ℝ} (hA : Ru (-(k : ℤ)) 0 + Su (-(k : ℤ)) 0 = A)
+    (hB : Ru (-(k : ℤ)) 0 - Su (-(k : ℤ)) 0 = B)
+    (hr₁ : Ru (-(k : ℤ) + 1) 0 + Su (-(k : ℤ) + 1) 0 - l * Su (-(k : ℤ)) 0 - Ru (-(k : ℤ)) 1 -
+      Su (-(k : ℤ)) 1 = r₁)
+    (hr₂ : Ru (-(k : ℤ) + 1) 0 - Su (-(k : ℤ) + 1) 0 + l * Su (-(k : ℤ)) 0 - Ru (-(k : ℤ)) 1 +
+      Su (-(k : ℤ)) 1 = r₂) :
+    solveEdgeBox k l Su Ru =
+      if 0 ≤ (solveEdge k l Su Ru).1 ∧ 0 ≤ (solveEdge k l Su Ru).2.1 ∧
+          (solveEdge k l Su Ru).2.1 ≤ l then ((solveEdge k l Su Ru).1, (solveEdge k l Su Ru).2.1)
+      else l5_best v (0, max 0 (min l (r₂ / A))) (max 0 (r₁ / A), 0)
+        (max 0 ((r₁ - B * l) / A), l) := by
+  subst hA hB hr₁ hr₂
+  obtain rfl := funext hv
+  rfl
+
 /-- **The optimal boundary points are optimal** (`txt:boundary`): `solveEdgeBox` returns a minimizer of
 `Q(P(u, ·, ·))` over the feasible placements. -/
 theorem isMinOn_solveEdgeBox (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     {u : V} (hu : u ≠ T.root) (hl : 0 ≤ T.len u) :
     let x := solveEdgeBox k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)
     x ∈ box T u ∧ IsMinOn (fun x : ℝ × ℝ => Q T δ k u x.1 x.2) (box T u) x := by
-  sorry
+  intro x
+  obtain ⟨A, hA⟩ : ∃ A, R T δ (-(k : ℤ)) 0 u + S T δ (-(k : ℤ)) 0 u = A := ⟨_, rfl⟩
+  obtain ⟨B, hB⟩ : ∃ B, R T δ (-(k : ℤ)) 0 u - S T δ (-(k : ℤ)) 0 u = B := ⟨_, rfl⟩
+  obtain ⟨r₁, hr₁⟩ : ∃ r, R T δ (-(k : ℤ) + 1) 0 u + S T δ (-(k : ℤ) + 1) 0 u -
+      T.len u * S T δ (-(k : ℤ)) 0 u - R T δ (-(k : ℤ)) 1 u - S T δ (-(k : ℤ)) 1 u = r :=
+    ⟨_, rfl⟩
+  obtain ⟨r₂, hr₂⟩ : ∃ r, R T δ (-(k : ℤ) + 1) 0 u - S T δ (-(k : ℤ) + 1) 0 u +
+      T.len u * S T δ (-(k : ℤ)) 0 u - R T δ (-(k : ℤ)) 1 u + S T δ (-(k : ℤ)) 1 u = r :=
+    ⟨_, rfl⟩
+  have hApos : 0 < A := by
+    rw [← hA]
+    exact add_pos (R_neg_zero_pos hT δ k hδ hu) (S_neg_zero_pos hT δ k hδ u)
+  -- By Eq. (S2), `Q(y) = Q(0, 0) + y ⬝ᵥ H y - 2 (r₁ y₁ + r₂ y₂)`.
+  have hQ : ∀ y₁ y₂ : ℝ, Q T δ k u y₁ y₂ = Q T δ k u 0 0 + A * (y₁ ^ 2 + y₂ ^ 2) +
+      2 * B * y₁ * y₂ - 2 * r₁ * y₁ - 2 * r₂ * y₂ := by
+    intro y₁ y₂
+    rw [← hA, ← hB, ← hr₁, ← hr₂, lemma3 hT δ k hδ hu y₁ y₂, lemma3 hT δ k hδ hu 0 0,
+      show (1 : ℤ) - k = -k + 1 by ring]
+    ring
+  have hx : x = _ := l5_solveEdgeBox_eq k (T.len u) (fun a b => S T δ a b u)
+    (fun a b => R T δ a b u) (fun y : ℝ × ℝ => Q T δ k u y.1 y.2) (fun y => by
+      show _ = Q T δ k u y.1 y.2
+      rw [lemma3 hT δ k hδ hu, ← show -(k : ℤ) + 1 = 1 - k by ring,
+        ← show -(k : ℤ) + 2 = 2 - k by ring]) hA hB hr₁ hr₂
+  rw [hx]
+  have hmin : ∀ y₁ y₂ : ℝ, Q T δ k u
+      (solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)).1
+      (solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)).2.1 ≤
+        Q T δ k u y₁ y₂ :=
+    (isMinOn_solveEdge hT δ k hδ hu).2
+  split_ifs with hfree
+  · -- The unconstrained minimizer is feasible.
+    exact ⟨hfree, fun y _ => hmin y.1 y.2⟩
+  · -- A minimizer over the feasible set lies on one of the three sides, where the candidate of
+    -- that side is optimal.
+    obtain ⟨xs, hxs, hxsmin⟩ := exists_isMinOn_box hT δ k hδ hu hl
+    have hbd := mem_boundary_of_isMinOn_box hT δ k hδ hu
+      (xh := ((solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)).1,
+        (solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)).2.1))
+      hmin hfree hxs hxsmin
+    have hc₁ : ((0 : ℝ), max 0 (min (T.len u) (r₂ / A))) ∈ box T u :=
+      ⟨le_rfl, le_max_left _ _, max_le hl (min_le_left _ _)⟩
+    have hc₂ : (max 0 (r₁ / A), (0 : ℝ)) ∈ box T u := ⟨le_max_left _ _, le_rfl, hl⟩
+    have hc₃ : (max 0 ((r₁ - B * T.len u) / A), T.len u) ∈ box T u :=
+      ⟨le_max_left _ _, hl, le_rfl⟩
+    obtain ⟨hmem, h₁, h₂, h₃⟩ := l5_best_spec (fun y : ℝ × ℝ => Q T δ k u y.1 y.2) hc₁ hc₂ hc₃
+    refine ⟨hmem, fun y hy => le_trans ?_ (hxsmin hy)⟩
+    have e₂ := hQ xs.1 xs.2
+    rcases hbd with h | h | h
+    · -- The side `x₁ = 0`.
+      refine h₁.trans ?_
+      show Q T δ k u 0 _ ≤ Q T δ k u xs.1 xs.2
+      have e₁ := hQ 0 (max 0 (min (T.len u) (r₂ / A)))
+      have key := l5_clamp_le (r := r₂) hApos hxs.2.1 hxs.2.2
+      rw [h] at e₂ ⊢
+      linarith
+    · -- The side `x₂ = 0`.
+      refine h₂.trans ?_
+      show Q T δ k u _ 0 ≤ Q T δ k u xs.1 xs.2
+      have e₁ := hQ (max 0 (r₁ / A)) 0
+      have key := l5_clamp_le' (r := r₁) hApos hxs.1
+      rw [h] at e₂ ⊢
+      linarith
+    · -- The side `x₂ = l(u)`.
+      refine h₃.trans ?_
+      show Q T δ k u _ (T.len u) ≤ Q T δ k u xs.1 xs.2
+      have e₁ := hQ (max 0 ((r₁ - B * T.len u) / A)) (T.len u)
+      have key := l5_clamp_le' (r := r₁ - B * T.len u) hApos hxs.1
+      rw [h] at e₂ ⊢
+      linarith
 
 end Apples

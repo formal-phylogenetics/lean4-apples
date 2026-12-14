@@ -141,7 +141,10 @@ theorem evalQ_spec (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ �
     (evalQ k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u) x₁ x₂).val =
         Q T δ k u x₁ x₂ ∧
       (evalQ k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u) x₁ x₂).time = 50 := by
-  sorry
+  refine ⟨?_, rfl⟩
+  rw [lemma3 hT δ k hδ hu, ← show -(k : ℤ) + 1 = 1 - k by ring,
+    ← show -(k : ℤ) + 2 = 2 - k by ring]
+  rfl
 
 /-- The tree with two leaves, the root `0` and its child `1`, joined by an edge of length `1`. -/
 def twoLeaves : RootedTree (Fin 2) where
