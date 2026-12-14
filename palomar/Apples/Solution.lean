@@ -87,21 +87,21 @@ theorem lemma2_eq4_base (T : RootedTree V) (hT : T.IsRootedAtLeaf) (δ : V → �
 
 /-- **Lemma 3, Eq. (S2)**: the error of `P(u, x₁, x₂)` from the values of `S(·, ·, u)`,
 `R(·, ·, u)` and `l(u)`, with `-k ≤ a ≤ 2 - k` and `0 ≤ b ≤ 2`. -/
-theorem lemma3 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i)
-    (k : ℕ) (u : V) (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
+theorem lemma3 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) (u : V) (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
     Q T δ k u x₁ x₂ =
       R T δ (2 - k) 0 u + S T δ (2 - k) 0 u + R T δ (-k) 2 u + S T δ (-k) 2 u
         + 2 * (x₁ + x₂) * (R T δ (-k) 1 u - R T δ (1 - k) 0 u)
         + 2 * (x₁ + T.len u - x₂) * (S T δ (-k) 1 u - S T δ (1 - k) 0 u)
         + (x₁ + x₂) ^ 2 * R T δ (-k) 0 u + (x₁ + T.len u - x₂) ^ 2 * S T δ (-k) 0 u
         - 2 * R T δ (1 - k) 1 u - 2 * S T δ (1 - k) 1 u := by
-  exact Apples.lemma3 hT δ hδ k hu x₁ x₂
+  exact Apples.lemma3 hT δ k hδ hu x₁ x₂
 
 /-- **Lemma 4, Eq. (5)**: if `(x̂₁, x̂₂)` minimizes `Q(P(u, x₁, x₂))` over all reals, then
 `[R' + S', R' - S'; R' - S', R' + S'] (x̂₁, x̂₂) = (R'(1-k) + S'(1-k) - l(u) S' - R(-k,1) - S(-k,1),
 R'(1-k) - S'(1-k) + l(u) S' - R(-k,1) + S(-k,1))`, where `R' = R'(-k, u)` and `S' = S'(-k, u)`. -/
-theorem lemma4 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i)
-    (k : ℕ) (u : V) (hu : u ≠ T.root) (x₁ x₂ : ℝ)
+theorem lemma4 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) (u : V) (hu : u ≠ T.root) (x₁ x₂ : ℝ)
     (hmin : ∀ y₁ y₂ : ℝ, Q T δ k u x₁ x₂ ≤ Q T δ k u y₁ y₂) :
     (R T δ (-k) 0 u + S T δ (-k) 0 u) * x₁ + (R T δ (-k) 0 u - S T δ (-k) 0 u) * x₂ =
         R T δ (1 - k) 0 u + S T δ (1 - k) 0 u - T.len u * S T δ (-k) 0 u
@@ -109,7 +109,7 @@ theorem lemma4 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i 
       (R T δ (-k) 0 u - S T δ (-k) 0 u) * x₁ + (R T δ (-k) 0 u + S T δ (-k) 0 u) * x₂ =
         R T δ (1 - k) 0 u - S T δ (1 - k) 0 u + T.len u * S T δ (-k) 0 u
           - R T δ (-k) 1 u + S T δ (-k) 1 u := by
-  exact Apples.lemma4 hT δ hδ k hu hmin
+  exact Apples.lemma4 hT δ k hδ hu hmin
 
 /-- **Lemma 5**: `Q(P(u, x₁, x₂))` is a convex function of `(x₁, x₂)`. -/
 theorem lemma5 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤ δ i)
@@ -118,18 +118,18 @@ theorem lemma5 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i 
   exact Apples.lemma5 hT δ hδ k hu
 
 /-- **Theorem 1**: the least-squares placement problem is solved in `Θ(n)` time and memory. On a
-phylogenetic tree rooted at its leaf `1`, given in post-order, with `n` leaves, and for distances
-`δ_qi > 0`, the program `apples` returns a placement `(u, x₁, x₂)` of least error among all
+phylogenetic tree rooted at its leaf `1`, given in post-order, with `n` leaves, when `k = 0` or all
+distances `δ_qi > 0`, the program `apples` returns a placement `(u, x₁, x₂)` of least error among all
 placements, performs between `n` and `(900 + 6k) n` elementary operations and allocates between
 `n` and `36 n` memory cells. -/
 theorem theorem1 (T : RootedTree V) (hT : T.IsPhylogenetic) (ord : List V)
-    (hord : IsPostorder T ord) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) :
+    (hord : IsPostorder T ord) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) :
     ∃ u x₁ x₂, (apples T ord δ k).val = some (u, x₁, x₂) ∧ u ≠ T.root ∧
       (∀ v, v ≠ T.root → ∀ y₁ y₂ : ℝ, Q T δ k u x₁ x₂ ≤ Q T δ k v y₁ y₂) ∧
       T.leaves.card ≤ (apples T ord δ k).time ∧
       (apples T ord δ k).time ≤ (900 + 6 * k) * T.leaves.card ∧
       T.leaves.card ≤ (apples T ord δ k).space ∧
       (apples T ord δ k).space ≤ 36 * T.leaves.card := by
-  exact Apples.theorem1 hT hord δ hδ k
+  exact Apples.theorem1 hT hord δ k hδ
 
 end ApplesChallenge

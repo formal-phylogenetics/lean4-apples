@@ -13,9 +13,9 @@ hold `18 N` cells. With at most `2n - 2` nodes on a phylogenetic tree with `n` l
 
 **The proof of Lemma 2 says the dynamic program takes `Θ(bn)` time and memory**
 (`prf:lem2-cost`), where `b` bounds the exponents. Its memory is `Θ(bn)`: a row has an entry for
-each `b' ≤ b` (`sPass_space`). Its time is `Θ(b²n)`: the entry `b'` of a row is a sum of `b' + 1`
-terms (`sPass_time`, `le_sPass_time`). For `b ≤ 2` both are `Θ(n)`, which is what the lemma
-claims.
+each `b' ≤ b` (`sPass_space`). The time of this program, which evaluates the recursions as the paper
+writes them, is `Θ(b²n)`: the entry `b'` of a row is a sum of `b' + 1` terms (`sPass_time`,
+`le_sPass_time`). For `b ≤ 2` both are `Θ(n)`, which is what the lemma claims.
 
 ## Main results
 
@@ -38,8 +38,8 @@ variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V}
 theorem sPass_time (hT : T.IsTree) {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
     (as : List ℤ) (B : ℕ) :
     (sPass T δ as B ord).time =
-      Fintype.card V * (1 + rowCost as B (fun _ => 1) + powCost as) + Fintype.card V +
-        (Fintype.card V - 1) * rowCost as B (fun b => transferCost b + 3) := by
+      Fintype.card V * (2 + rowCost as B (fun _ => 1) + powCost as) + Fintype.card V +
+        (Fintype.card V - 1) * (2 + rowCost as B (fun b => transferCost b + 3)) := by
   sorry
 
 theorem sPass_space (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : List V) :
@@ -55,8 +55,8 @@ theorem le_sPass_time (hT : T.IsTree) {ord : List V} (hord : IsPostorder T ord) 
 theorem rPass_time (hT : T.IsRootedAtLeaf) {ord : List V} (hord : IsPostorder T ord)
     (δ : V → ℝ) (as : List ℤ) (B : ℕ) (Stab : V → ℤ → ℕ → ℝ) :
     (rPass T δ as B ord Stab).time =
-      3 * Fintype.card V + (rowCost as B (fun _ => 1) + powCost as) +
-        (Fintype.card V - 2) * rowCost as B (fun b => 2 * transferCost b + 4) := by
+      3 * Fintype.card V + (1 + rowCost as B (fun _ => 1) + powCost as) +
+        (Fintype.card V - 2) * (2 + rowCost as B (fun b => 2 * transferCost b + 4)) := by
   sorry
 
 theorem rPass_space (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : List V)
@@ -79,11 +79,11 @@ theorem lemma2_time (hT : T.IsPhylogenetic) {ord : List V} (hord : IsPostorder T
         (720 + 6 * k) * T.leaves.card := by
   sorry
 
-/-- The time of `apples`: `N (430 + P) + P - 622` operations, where `P` is the cost of the powers. -/
+/-- The time of `apples`: `N (436 + P) + P - 628` operations, where `P` is the cost of the powers. -/
 theorem apples_time (hT : T.IsRootedAtLeaf) {ord : List V} (hord : IsPostorder T ord)
     (δ : V → ℝ) (k : ℕ) :
-    (apples T ord δ k).time + 622 =
-      Fintype.card V * (430 + powCost [-(k : ℤ), 1 - k, 2 - k]) + powCost [-(k : ℤ), 1 - k, 2 - k] := by
+    (apples T ord δ k).time + 628 =
+      Fintype.card V * (436 + powCost [-(k : ℤ), 1 - k, 2 - k]) + powCost [-(k : ℤ), 1 - k, 2 - k] := by
   sorry
 
 /-- The memory of `apples`: the two tables of `9 N` cells each, and the best placement so far. -/

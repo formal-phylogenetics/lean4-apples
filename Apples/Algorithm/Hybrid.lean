@@ -10,12 +10,17 @@ every edge, APPLES-HYBRID "first select[s] the top `log₂(n)` edges with minimu
 values (this requires `Θ(n log log n)` time)", and places the query on the one of these with the
 least `x₁` (the minimum evolution criterion).
 
-The paper does not say how the edges are selected. The selection here (`smallest`) reads the
-values in blocks of `m`: it sorts each block by merge sort and merges it with the `m` smallest
+The paper does not say how the edges are selected; its "requires `Θ(n log log n)` time" is read as
+the cost of its selection, a bound from above. As a bound from below on the task it would be false:
+the `m` smallest of `N` values can be found in `O(N)` comparisons by linear-time selection
+followed by sorting `m` values, which is `O(N)` for `m = ⌈log₂ N⌉`. The selection here
+(`smallest`) reads the values in blocks of `m`: it sorts each block by merge sort and merges it
+with the `m` smallest
 values so far, keeping the first `m`. With CSLib's merge sort, whose comparisons are counted, it
 takes at most `(N + m)(⌈log₂ m⌉ + 2)` comparisons on `N` values (`smallest_time`): for the at most
 `2n` edges of a tree with `n` leaves and `m = ⌈log₂ n⌉`, `O(n log log n)` comparisons
-(`hybrid_selection_time`). The values are compared as pairs (error, position of the edge),
+(`hybrid_selection_time`). The cost counted is the number of comparisons, as in CSLib's merge sort,
+whose time monad `TimeM` is the semantics of `Apples.Run` (`Apples/Algorithm/CostModel.lean`). The values are compared as pairs (error, position of the edge),
 lexicographically, so that ties are broken by position.
 
 ## Main results

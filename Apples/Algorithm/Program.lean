@@ -54,7 +54,7 @@ theorem rPass_val (hT : T.IsRootedAtLeaf) {ord : List V} (hord : IsPostorder T o
 
 /-- **`apples` solves LSPP**: it returns an optimal placement. -/
 theorem apples_val (hT : T.IsRootedAtLeaf) {ord : List V} (hord : IsPostorder T ord)
-    (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) :
+    (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) :
     ∃ u x₁ x₂, (apples T ord δ k).val = some (u, x₁, x₂) ∧ IsOptimal T δ k u x₁ x₂ := by
   sorry
 

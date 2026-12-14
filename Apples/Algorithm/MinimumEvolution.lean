@@ -1,6 +1,7 @@
 module
 
 public import Apples.Description.Placement
+public import Mathlib.Tactic.Linarith
 
 /-! # The minimum evolution criterion
 
@@ -26,6 +27,17 @@ the root exactly when it minimizes `x₁(v)`. -/
 theorem isMinOn_length_iff (hT : T.IsTree) (x₁ x₂ : V → ℝ) {u : V} (hu : u ≠ T.root) :
     IsMinOn (fun v => (T.place v (x₁ v) (x₂ v)).length) {v | v ≠ T.root} u ↔
       IsMinOn x₁ {v | v ≠ T.root} u := by
-  sorry
+  have hlen : ∀ v ∈ {v : V | v ≠ T.root},
+      (T.place v (x₁ v) (x₂ v)).length = T.length + x₁ v :=
+    fun v hv => RootedTree.place_length hT hv
+  simp only [isMinOn_iff]
+  constructor
+  · intro h v hv
+    have := h v hv
+    rw [hlen v hv, hlen u hu] at this
+    linarith
+  · intro h v hv
+    rw [hlen v hv, hlen u hu]
+    linarith [h v hv]
 
 end Apples

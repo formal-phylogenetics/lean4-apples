@@ -17,8 +17,8 @@ reading is consistent with Lemma 4's matrix `H` and with Lemma 5's Hessian, whic
 and `S'(-k, u)`. The formalization states the corrected equation (`lemma3`), and shows that the
 printed one fails on the tree with two leaves (`lemma3_printed_counterexample`).
 
-The weights `δ^{-k}` are the paper's for `δ > 0`; the rearrangement uses
-`δ^{-k} δ = δ^{1-k}` and `δ^{-k} δ² = δ^{2-k}`, which hold for `δ ≠ 0`.
+The weights `δ^{-k}` are the paper's when `k = 0` (all weights `1`) or every distance is positive;
+the rearrangement uses `δ^{-k} δ = δ^{1-k}` and `δ^{-k} δ² = δ^{2-k}`, which hold then.
 
 ## Main results
 
@@ -54,9 +54,36 @@ theorem Q_eq_S1 (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) {u : V} (hu : u ≠ T
     rw [RootedTree.place_dist hT hu hi'.1, if_neg hi'.2]
     ring
 
+/-- With `k = 0` or `d > 0`, `d^{1-k} = d^{-k} d`. -/
+theorem zpow_one_sub_eq {k : ℕ} {d : ℝ} (h : k = 0 ∨ 0 < d) :
+    d ^ (1 - (k : ℤ)) = d ^ (-(k : ℤ)) * d := by
+  rcases h with rfl | h
+  · simp
+  · rw [show (1 : ℤ) - k = -k + 1 by ring, zpow_add₀ h.ne', zpow_one]
+
+/-- With `k = 0` or `d > 0`, `d^{2-k} = d^{-k} d²`. -/
+theorem zpow_two_sub_eq {k : ℕ} {d : ℝ} (h : k = 0 ∨ 0 < d) :
+    d ^ (2 - (k : ℤ)) = d ^ (-(k : ℤ)) * d ^ 2 := by
+  rcases h with rfl | h
+  · simp
+  · rw [show (2 : ℤ) - k = -k + 2 by ring, zpow_add₀ h.ne']
+    norm_cast
+
+/-- With `k = 0` or `d > 0`, the weight `d^{-k}` is positive. -/
+theorem zpow_neg_pos_of {k : ℕ} {d : ℝ} (h : k = 0 ∨ 0 < d) : 0 < d ^ (-(k : ℤ)) := by
+  rcases h with rfl | h
+  · simp
+  · exact zpow_pos h _
+
+/-- The weights `δ^{-k}` are the paper's at every leaf: `k = 0`, or the distance is positive. -/
+theorem weight_of {δ : V → ℝ} {k : ℕ} (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {i : V}
+    (hi : i ∈ T.leaves) : k = 0 ∨ 0 < δ i :=
+  hδ.imp_right fun h => h i hi
+
 /-- The expansion of a weighted sum of squares `Σ δ^{-k} (δ - d - A)²` into the sums of the powers
 of `δ` and `d` that `S` and `R` are made of. -/
-theorem sum_weighted_sq (I : Finset V) (δ d : V → ℝ) (hδ : ∀ i ∈ I, δ i ≠ 0) (k : ℕ) (A : ℝ) :
+theorem sum_weighted_sq (I : Finset V) (δ d : V → ℝ) (k : ℕ) (hδ : ∀ i ∈ I, k = 0 ∨ 0 < δ i)
+    (A : ℝ) :
     ∑ i ∈ I, δ i ^ (-(k : ℤ)) * (δ i - d i - A) ^ 2 =
       ∑ i ∈ I, δ i ^ (2 - (k : ℤ)) * d i ^ 0 + ∑ i ∈ I, δ i ^ (-(k : ℤ)) * d i ^ 2
         + 2 * A * (∑ i ∈ I, δ i ^ (-(k : ℤ)) * d i ^ 1 - ∑ i ∈ I, δ i ^ (1 - (k : ℤ)) * d i ^ 0)
@@ -65,20 +92,15 @@ theorem sum_weighted_sq (I : Finset V) (δ d : V → ℝ) (hδ : ∀ i ∈ I, δ
   induction I using Finset.induction_on with
   | empty => simp
   | insert a I ha ih =>
-    have ha0 : δ a ≠ 0 := hδ a (Finset.mem_insert_self a I)
+    have ha0 := hδ a (Finset.mem_insert_self a I)
     simp only [Finset.sum_insert ha]
-    rw [ih fun i hi => hδ i (Finset.mem_insert_of_mem hi)]
-    have h2 : δ a ^ (2 - (k : ℤ)) = δ a ^ (-(k : ℤ)) * δ a ^ 2 := by
-      rw [show (2 : ℤ) - k = -k + 2 by ring, zpow_add₀ ha0]
-      norm_cast
-    have h1 : δ a ^ (1 - (k : ℤ)) = δ a ^ (-(k : ℤ)) * δ a := by
-      rw [show (1 : ℤ) - k = -k + 1 by ring, zpow_add₀ ha0, zpow_one]
-    rw [h1, h2]
+    rw [ih fun i hi => hδ i (Finset.mem_insert_of_mem hi), zpow_one_sub_eq ha0,
+      zpow_two_sub_eq ha0]
     ring
 
 /-- **Lemma 3, Eq. (S2)** (`lem:3`), with the coefficients `R'(-k, u)` and `S'(-k, u)` of the
 squares. -/
-theorem lemma3 (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) {u : V}
+theorem lemma3 (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V}
     (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
     Q T δ k u x₁ x₂ =
       R T δ (2 - k) 0 u + S T δ (2 - k) 0 u + R T δ (-k) 2 u + S T δ (-k) 2 u
@@ -96,10 +118,30 @@ theorem lemma3 (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < �
         δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i - (x₁ + x₂)) ^ 2 :=
     Finset.sum_congr rfl fun i _ => by ring
   rw [Q_eq_S1 hT δ k hu, hS, hR,
-    sum_weighted_sq _ _ _ (fun i hi => (hδ i (hsub hi)).ne') k,
-    sum_weighted_sq _ _ _ (fun i hi => (hδ i (Finset.mem_sdiff.1 hi).1).ne') k]
+    sum_weighted_sq _ _ _ k (fun i hi => weight_of hδ (hsub hi)),
+    sum_weighted_sq _ _ _ k (fun i hi => weight_of hδ (Finset.mem_sdiff.1 hi).1)]
   simp only [S, R]
   ring
+
+/-- The error of the placement `(x₁, x₂)` on the edge above a node, from the node's rows `Su` of
+`S` and `Ru` of `R` and the length `l` of the edge, by Eq. (S2): twelve reads, the length, and about
+thirty arithmetic operations. -/
+def evalQ (k : ℕ) (l : ℝ) (Su Ru : ℤ → ℕ → ℝ) (x₁ x₂ : ℝ) : Run ℝ := do
+  tick 50
+  let a : ℤ := -(k : ℤ)
+  pure (Ru (a + 2) 0 + Su (a + 2) 0 + Ru a 2 + Su a 2 + 2 * (x₁ + x₂) * (Ru a 1 - Ru (a + 1) 0) +
+    2 * (x₁ + l - x₂) * (Su a 1 - Su (a + 1) 0) + (x₁ + x₂) ^ 2 * Ru a 0 +
+    (x₁ + l - x₂) ^ 2 * Su a 0 - 2 * Ru (a + 1) 1 - 2 * Su (a + 1) 1)
+
+/-- **The error of a placement in constant time** (`txt:eval`): after the linear precomputation of
+the rows of `S` and `R` (Lemma 2), `evalQ` computes `Q(P(u, x₁, x₂))` with `50` operations,
+whatever the tree. -/
+theorem evalQ_spec (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
+    {u : V} (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
+    (evalQ k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u) x₁ x₂).val =
+        Q T δ k u x₁ x₂ ∧
+      (evalQ k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u) x₁ x₂).time = 50 := by
+  sorry
 
 /-- The tree with two leaves, the root `0` and its child `1`, joined by an edge of length `1`. -/
 def twoLeaves : RootedTree (Fin 2) where
@@ -162,7 +204,7 @@ theorem lemma3_printed_counterexample :
         - 2 * R T δ (1 - k) 1 u - 2 * S T δ (1 - k) 1 u = 0 := by
   intro T δ k u x₁ x₂
   refine ⟨?_, ?_⟩
-  · rw [lemma3 twoLeaves_isTree δ (fun i _ => by simp [δ]) k (by decide)]
+  · rw [lemma3 twoLeaves_isTree δ k (Or.inl rfl) (by decide)]
     simp only [u, twoLeaves_S, twoLeaves_R, δ, x₁, x₂, show twoLeaves.len 1 = 1 from rfl]
     norm_num
   · simp only [T, u, twoLeaves_S, twoLeaves_R, δ, x₁, x₂, show twoLeaves.len 1 = 1 from rfl]

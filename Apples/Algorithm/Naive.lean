@@ -38,7 +38,7 @@ otherwise, and `w` is below `u` when it is `u` or its parent is below `u`. -/
 def distancesFrom (T : RootedTree V) (ord : List V) (u : V) : Run ((V → ℝ) × (V → Prop)) := do
   alloc (2 * Fintype.card V)
   tick (2 * Fintype.card V)
-  ord.reverse.foldlM (fun (D : (V → ℝ) × (V → Prop)) w => do
+  ord.foldrM (fun w (D : (V → ℝ) × (V → Prop)) => do
       tick 6
       if w = T.root then
         pure (Function.update D.1 w (T.dist u T.root), Function.update D.2 w (w = u))
@@ -90,7 +90,7 @@ theorem distancesFrom_val (hT : T.IsTree) {ord : List V} (hord : IsPostorder T o
 
 /-- **The naive algorithm solves LSPP.** -/
 theorem naive_val (hT : T.IsRootedAtLeaf) {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
-    (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) :
+    (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) :
     ∃ u x₁ x₂, (naive T ord δ k).val = some (u, x₁, x₂) ∧ IsOptimal T δ k u x₁ x₂ := by
   sorry
 

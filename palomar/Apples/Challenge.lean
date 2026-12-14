@@ -28,9 +28,9 @@ than the root, naming the edge `(p(u), u)`, and two reals `x₁` (the pendant ed
 distance from `p(u)` to the new node `t`); `T.place u x₁ x₂` is the tree `P(u, x₁, x₂)` of Fig. 1
 and `Q T δ k u x₁ x₂` its error `Σ_i δ_qi^{-k} (δ_qi - d_qi(P))²` (Eq. 2). `S T δ a b u` and
 `R T δ a b u` are the paper's `S(a, b, u)` and `R(a, b, u)`, with `S(a, 0, u) = S'(a, u)` and
-`R(a, 0, u) = R'(a, u)`. In Lean, `0 ^ a = 0` for an integer `a < 0`: the weight `δ^{-k}` is the
-paper's only where `δ > 0`, and the theorems that use the weights assume it, as the proof of
-Lemma 4 does.
+`R(a, 0, u) = R'(a, u)`. The weights `δ_qi^{-k}` are defined when `k = 0` (all weights are `1`)
+or `δ_qi > 0`; in Lean, `0 ^ a = 0` for an integer `a < 0`. The theorems that use the weights
+assume `k = 0` or every distance positive, as the proof of Lemma 4 does for `k ≥ 1`.
 
 ## The theorems
 
@@ -51,7 +51,7 @@ Lemma 4 does.
 * `theorem1`: the program `apples`, written in the unit-cost semantics `Run` of the shared
   definitions, returns a placement of least error among all placements, in time between `n` and
   `(900 + 6k) n` and with between `n` and `36 n` memory cells, on a phylogenetic tree (no node of
-  degree two) with `n` leaves, for all distances `δ_qi > 0`: Θ(n) time and memory.
+  degree two) with `n` leaves, when `k = 0` or all distances `δ_qi > 0`: Θ(n) time and memory.
 -/
 
 @[expose] public noncomputable section
@@ -233,7 +233,7 @@ def sPass (T : RootedTree V) (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : L
     Run (V → ℤ → ℕ → ℝ) := do
   alloc (Fintype.card V * (as.length * (B + 1)))
   let S₀ ← ord.foldlM (fun S v => do
-      tick (1 + rowCost as B (fun _ => 1) + powCost as)
+      tick (2 + rowCost as B (fun _ => 1) + powCost as)
       pure (Function.update S v fun a b =>
         if v ≠ T.root ∧ T.IsLeaf v ∧ b = 0 then δ v ^ a else 0))
     (fun _ _ _ => 0)
@@ -241,27 +241,28 @@ def sPass (T : RootedTree V) (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : L
       tick 1
       if u = T.root then pure S
       else do
-        tick (rowCost as B fun b => transferCost b + 3)
+        tick (2 + rowCost as B fun b => transferCost b + 3)
         pure (Function.update S (T.parent u) fun a b =>
           S (T.parent u) a b + transfer (T.len u) (S u) a b))
     S₀
 
 /-- The pre-order traversal of Lemma 2: the table `R` of the rows `R(a, b, u)`, from the table `S`.
+It visits the nodes in the reverse of the post-order (`List.foldrM`), in which every node comes
+after its parent.
 The child `1'` of the root has `R(a, 0, 1') = δ_q1^a` and `R(a, b, 1') = 0` for `b > 0`. Below it,
 the row of `u` is computed from the row of its parent `p(u)` by Eq. (4), where the sum over the
 siblings of `u` is the row of `p(u)` in `S` less the term of `u` (Eq. (3) at `p(u)`). -/
 def rPass (T : RootedTree V) (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : List V)
     (S : V → ℤ → ℕ → ℝ) : Run (V → ℤ → ℕ → ℝ) := do
   alloc (Fintype.card V * (as.length * (B + 1)))
-  tick ord.length
-  ord.reverse.foldlM (fun R u => do
-      tick 2
+  ord.foldrM (fun u R => do
+      tick 3
       if u = T.root then pure R
       else if T.parent u = T.root then do
-        tick (rowCost as B (fun _ => 1) + powCost as)
+        tick (1 + rowCost as B (fun _ => 1) + powCost as)
         pure (Function.update R u fun a b => if b = 0 then δ T.root ^ a else 0)
       else do
-        tick (rowCost as B fun b => 2 * transferCost b + 4)
+        tick (2 + rowCost as B fun b => 2 * transferCost b + 4)
         pure (Function.update R u fun a b =>
           transfer (T.len (T.parent u)) (R (T.parent u)) a b +
             (S (T.parent u) a b - transfer (T.len u) (S u) a b)))
@@ -285,7 +286,8 @@ def solveEdge (k : ℕ) (l : ℝ) (Su Ru : ℤ → ℕ → ℝ) : ℝ × ℝ × 
       2 * z * (Su a 1 - Su (a + 1) 0) + y ^ 2 * Rp + z ^ 2 * Sp - 2 * Ru (a + 1) 1 -
       2 * Su (a + 1) 1)
 
-/-- The cost of `solveEdge`: reading its fourteen entries and its arithmetic operations. -/
+/-- A bound on the cost of `solveEdge`: reading its twelve table entries, and its arithmetic
+operations, about fifty. -/
 def solveCost : ℕ := 80
 
 /-- **The algorithm of Theorem 1.** The two traversals of Lemma 2 compute the rows of `S` and `R`
@@ -301,7 +303,7 @@ def apples (T : RootedTree V) (ord : List V) (δ : V → ℝ) (k : ℕ) : Run (O
       tick 1
       if u = T.root then pure best
       else do
-        tick (solveCost + 2)
+        tick (solveCost + 3)
         let e := solveEdge k (T.len u) (S u) (R u)
         pure (match best with
           | none => some (u, e)
@@ -381,8 +383,8 @@ theorem lemma2_eq4_base (T : RootedTree V) (hT : T.IsRootedAtLeaf) (δ : V → �
 
 /-- **Lemma 3, Eq. (S2)**: the error of `P(u, x₁, x₂)` from the values of `S(·, ·, u)`,
 `R(·, ·, u)` and `l(u)`, with `-k ≤ a ≤ 2 - k` and `0 ≤ b ≤ 2`. -/
-theorem lemma3 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i)
-    (k : ℕ) (u : V) (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
+theorem lemma3 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) (u : V) (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
     Q T δ k u x₁ x₂ =
       R T δ (2 - k) 0 u + S T δ (2 - k) 0 u + R T δ (-k) 2 u + S T δ (-k) 2 u
         + 2 * (x₁ + x₂) * (R T δ (-k) 1 u - R T δ (1 - k) 0 u)
@@ -394,8 +396,8 @@ theorem lemma3 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i 
 /-- **Lemma 4, Eq. (5)**: if `(x̂₁, x̂₂)` minimizes `Q(P(u, x₁, x₂))` over all reals, then
 `[R' + S', R' - S'; R' - S', R' + S'] (x̂₁, x̂₂) = (R'(1-k) + S'(1-k) - l(u) S' - R(-k,1) - S(-k,1),
 R'(1-k) - S'(1-k) + l(u) S' - R(-k,1) + S(-k,1))`, where `R' = R'(-k, u)` and `S' = S'(-k, u)`. -/
-theorem lemma4 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i)
-    (k : ℕ) (u : V) (hu : u ≠ T.root) (x₁ x₂ : ℝ)
+theorem lemma4 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) (u : V) (hu : u ≠ T.root) (x₁ x₂ : ℝ)
     (hmin : ∀ y₁ y₂ : ℝ, Q T δ k u x₁ x₂ ≤ Q T δ k u y₁ y₂) :
     (R T δ (-k) 0 u + S T δ (-k) 0 u) * x₁ + (R T δ (-k) 0 u - S T δ (-k) 0 u) * x₂ =
         R T δ (1 - k) 0 u + S T δ (1 - k) 0 u - T.len u * S T δ (-k) 0 u
@@ -412,12 +414,12 @@ theorem lemma5 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i 
   sorry
 
 /-- **Theorem 1**: the least-squares placement problem is solved in `Θ(n)` time and memory. On a
-phylogenetic tree rooted at its leaf `1`, given in post-order, with `n` leaves, and for distances
-`δ_qi > 0`, the program `apples` returns a placement `(u, x₁, x₂)` of least error among all
+phylogenetic tree rooted at its leaf `1`, given in post-order, with `n` leaves, when `k = 0` or all
+distances `δ_qi > 0`, the program `apples` returns a placement `(u, x₁, x₂)` of least error among all
 placements, performs between `n` and `(900 + 6k) n` elementary operations and allocates between
 `n` and `36 n` memory cells. -/
 theorem theorem1 (T : RootedTree V) (hT : T.IsPhylogenetic) (ord : List V)
-    (hord : IsPostorder T ord) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) :
+    (hord : IsPostorder T ord) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) :
     ∃ u x₁ x₂, (apples T ord δ k).val = some (u, x₁, x₂) ∧ u ≠ T.root ∧
       (∀ v, v ≠ T.root → ∀ y₁ y₂ : ℝ, Q T δ k u x₁ x₂ ≤ Q T δ k v y₁ y₂) ∧
       T.leaves.card ≤ (apples T ord δ k).time ∧

@@ -18,6 +18,10 @@ restriction to `L` has as bipartitions the restrictions of those of `T*` that ar
 The inequality holds for every family `Bstar`, because `P` induces `T`
 (`RootedTree.place_clusters_restrict`): each bipartition of `T*|_L` missing from `T` lifts to a
 bipartition of `T*`, missing from `P`, and distinct ones lift to distinct ones.
+
+The paper also notes that the placement of `q` at its place in the estimated backbone, the de novo
+placement, can have a nonzero delta error, the backbone not being the true tree (`txt:denovo`):
+`deltaError_denovo_pos` gives an example.
 -/
 
 @[expose] public noncomputable section
@@ -38,6 +42,36 @@ def deltaError (Bstar : Finset (Finset (PNode V))) (T : RootedTree V) (u : V) (x
 /-- **`Δe(P) ≥ 0`** (`txt:delta-nonneg`). -/
 theorem deltaError_nonneg (Bstar : Finset (Finset (PNode V))) {T : RootedTree V} (hT : T.IsTree)
     {u : V} (hu : u ≠ T.root) (x₁ x₂ : ℝ) : 0 ≤ deltaError Bstar T u x₁ x₂ := by
+  rw [deltaError, sub_nonneg, Nat.cast_le]
+  -- each bipartition of `T*|_L` missing from `T` lifts to one of `T*` missing from `P`
+  have hlift : ∀ A ∈ (Bstar.image RootedTree.restrict).erase ∅ \ T.clusters,
+      ∃ B ∈ Bstar \ (T.place u x₁ x₂).clusters, RootedTree.restrict B = A := by
+    intro A hA
+    obtain ⟨hA, hAT⟩ := Finset.mem_sdiff.1 hA
+    obtain ⟨hA0, hA⟩ := Finset.mem_erase.1 hA
+    obtain ⟨B, hB, rfl⟩ := Finset.mem_image.1 hA
+    refine ⟨B, Finset.mem_sdiff.2 ⟨hB, fun hBP => hAT ?_⟩, rfl⟩
+    rw [← RootedTree.place_clusters_restrict hT hu x₁ x₂]
+    exact Finset.mem_erase.2 ⟨hA0, Finset.mem_image.2 ⟨B, hBP, rfl⟩⟩
+  choose! g hg hgA using hlift
+  exact Finset.card_le_card_of_injOn g (fun A hA => hg A hA)
+    (fun A hA A' hA' h => by rw [← hgA A hA, ← hgA A' hA', h])
+
+/-- The backbone `((a, b), (c, d))`, rooted at the leaf `a = 0`: the node `1` joins `a` to the rest,
+`3` is the parent of the cherry `(c, d)`, and `2`, `4`, `5` are the leaves `b`, `c`, `d`. -/
+def quartetTree : RootedTree (Fin 6) := ⟨0, ![0, 0, 1, 1, 3, 3], fun _ => 1⟩
+
+theorem quartetTree_isPhylogenetic : quartetTree.IsPhylogenetic := by
+  sorry
+
+/-- **The de novo placement can have a nonzero delta error** (`txt:denovo`): "placing `q` to the
+same location as the backbone before leaving it out can still have a nonzero delta error because
+the backbone tree is not the true tree". On the backbone `((a, b), (c, d))`, let the tree estimated
+with `q` have `q` on the edge above the cherry `(c, d)`, and the true tree have `q` beside `a`, on
+the edge above the node `1`. Putting `q` back where the estimated tree had it gives a positive
+delta error. -/
+theorem deltaError_denovo_pos :
+    0 < deltaError (quartetTree.place 1 1 1).clusters quartetTree 3 1 1 := by
   sorry
 
 end Apples

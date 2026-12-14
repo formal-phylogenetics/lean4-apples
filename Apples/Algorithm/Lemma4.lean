@@ -30,7 +30,10 @@ solution `x̂` (`Q_sub_Q_of_normal`), which Eq. (S2) gives.
 * `det_H`, `S_neg_zero_pos`, `R_neg_zero_pos`, `det_pos`: `det H = 4 R' S' > 0`.
 * `normal_iff`: the solutions of Eq. (5) are the point of `solveEdge`.
 * `Q_sub_Q_of_normal`, `isMinOn_solveEdge`: that point minimizes `Q(P(u, ·, ·))`.
+* `existsUnique_iff_det_ne_zero`: one solution exactly when `H` has full rank.
 * `det_pos_of_k_eq_zero`: for `k = 0`, one solution for all distances.
+* `zero_rule_counterexample`: for `k = 0`, placing `q` at a leaf at distance `0` need not be
+  optimal.
 -/
 
 @[expose] public noncomputable section
@@ -107,47 +110,45 @@ theorem hasDerivAt_Q_snd (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) {u : V} (hu 
   congr 1 <;> exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- The weighted sum `Σ δ^{-k} (δ - d - A)` in terms of the sums that make up `S` and `R`. -/
-theorem sum_weighted_lin (I : Finset V) (δ d : V → ℝ) (hδ : ∀ i ∈ I, δ i ≠ 0) (k : ℕ) (A : ℝ) :
+theorem sum_weighted_lin (I : Finset V) (δ d : V → ℝ) (k : ℕ) (hδ : ∀ i ∈ I, k = 0 ∨ 0 < δ i)
+    (A : ℝ) :
     ∑ i ∈ I, δ i ^ (-(k : ℤ)) * (δ i - d i - A) =
       ∑ i ∈ I, δ i ^ (1 - (k : ℤ)) * d i ^ 0 - ∑ i ∈ I, δ i ^ (-(k : ℤ)) * d i ^ 1
         - A * ∑ i ∈ I, δ i ^ (-(k : ℤ)) * d i ^ 0 := by
   induction I using Finset.induction_on with
   | empty => simp
   | insert a I ha ih =>
-    have ha0 : δ a ≠ 0 := hδ a (Finset.mem_insert_self a I)
     simp only [Finset.sum_insert ha]
-    rw [ih fun i hi => hδ i (Finset.mem_insert_of_mem hi)]
-    have h1 : δ a ^ (1 - (k : ℤ)) = δ a ^ (-(k : ℤ)) * δ a := by
-      rw [show (1 : ℤ) - k = -k + 1 by ring, zpow_add₀ ha0, zpow_one]
-    rw [h1]
+    rw [ih fun i hi => hδ i (Finset.mem_insert_of_mem hi),
+      zpow_one_sub_eq (hδ a (Finset.mem_insert_self a I))]
     ring
 
 /-- The sum over the leaves below `u` in the derivatives, in terms of `S`. -/
-theorem sum_below_lin (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) (u : V) (x₁ x₂ : ℝ) :
+theorem sum_below_lin (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) (u : V) (x₁ x₂ : ℝ) :
     ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - x₁ + x₂ - T.len u) =
       S T δ (1 - k) 0 u - S T δ (-k) 1 u - (x₁ + T.len u - x₂) * S T δ (-k) 0 u := by
   rw [show ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - x₁ + x₂ - T.len u) =
       ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - (x₁ + T.len u - x₂)) from
       Finset.sum_congr rfl fun i _ => by ring,
-    sum_weighted_lin (T.below u) δ (fun i => T.dist u i)
-      (fun i hi => (hδ i (Finset.filter_subset _ _ hi)).ne') k]
+    sum_weighted_lin (T.below u) δ (fun i => T.dist u i) k
+      (fun i hi => weight_of hδ (Finset.filter_subset _ _ hi))]
   rfl
 
 /-- The sum over the other leaves in the derivatives, in terms of `R`. -/
-theorem sum_outside_lin (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) (u : V) (x₁ x₂ : ℝ) :
+theorem sum_outside_lin (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) (u : V) (x₁ x₂ : ℝ) :
     ∑ i ∈ T.leaves \ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i - x₁ - x₂) =
       R T δ (1 - k) 0 u - R T δ (-k) 1 u - (x₁ + x₂) * R T δ (-k) 0 u := by
   rw [show ∑ i ∈ T.leaves \ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i - x₁ - x₂) =
       ∑ i ∈ T.leaves \ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i - (x₁ + x₂)) from
       Finset.sum_congr rfl fun i _ => by ring,
-    sum_weighted_lin (T.leaves \ T.below u) δ (fun i => T.dist (T.parent u) i)
-      (fun i hi => (hδ i (Finset.mem_sdiff.1 hi).1).ne') k]
+    sum_weighted_lin (T.leaves \ T.below u) δ (fun i => T.dist (T.parent u) i) k
+      (fun i hi => weight_of hδ (Finset.mem_sdiff.1 hi).1)]
   rfl
 
 /-- **Lemma 4, Eq. (5)** (`lem:4`): a minimizer `(x̂₁, x̂₂)` of `Q(P(u, x₁, x₂))` over all reals
 satisfies `H (x̂₁, x̂₂) = (R'(1-k) + S'(1-k) - l(u) S' - R(-k,1) - S(-k,1),
 R'(1-k) - S'(1-k) + l(u) S' - R(-k,1) + S(-k,1))`. -/
-theorem lemma4 (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) {u : V}
+theorem lemma4 (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V}
     (hu : u ≠ T.root) {x₁ x₂ : ℝ} (hmin : ∀ y₁ y₂ : ℝ, Q T δ k u x₁ x₂ ≤ Q T δ k u y₁ y₂) :
     (R T δ (-k) 0 u + S T δ (-k) 0 u) * x₁ + (R T δ (-k) 0 u - S T δ (-k) 0 u) * x₂ =
         R T δ (1 - k) 0 u + S T δ (1 - k) 0 u - T.len u * S T δ (-k) 0 u
@@ -161,7 +162,7 @@ theorem lemma4 (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < �
     Filter.Eventually.of_forall fun y => hmin x₁ y
   have e₁ := h₁.hasDerivAt_eq_zero (hasDerivAt_Q_fst hT δ k hu x₁ x₂)
   have e₂ := h₂.hasDerivAt_eq_zero (hasDerivAt_Q_snd hT δ k hu x₁ x₂)
-  rw [sum_below_lin δ hδ, sum_outside_lin δ hδ] at e₁ e₂
+  rw [sum_below_lin δ k hδ, sum_outside_lin δ k hδ] at e₁ e₂
   constructor <;> linarith
 
 /-- **`det H = 4 R'(-k, u) S'(-k, u)`** (`prf:lem4-det`). -/
@@ -169,33 +170,33 @@ theorem det_H (r s : ℝ) : (r + s) * (r + s) - (r - s) * (r - s) = 4 * r * s :=
   ring
 
 /-- With every `δ_qi > 0`, `S'(-k, u) > 0`. -/
-theorem S_neg_zero_pos (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ)
+theorem S_neg_zero_pos (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     (u : V) : 0 < S T δ (-k) 0 u := by
   refine Finset.sum_pos (fun i hi => ?_) (RootedTree.below_nonempty hT u)
   rw [pow_zero, mul_one]
-  exact zpow_pos (hδ i (Finset.filter_subset _ _ hi)) _
+  exact zpow_neg_pos_of (weight_of hδ (Finset.filter_subset _ _ hi))
 
 /-- With every `δ_qi > 0`, `R'(-k, u) > 0` for `u` other than the root. -/
-theorem R_neg_zero_pos (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ)
+theorem R_neg_zero_pos (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     {u : V} (hu : u ≠ T.root) : 0 < R T δ (-k) 0 u := by
   refine Finset.sum_pos (fun i hi => ?_) ⟨T.root, Finset.mem_sdiff.2
     ⟨T.root_mem_leaves, RootedTree.root_not_mem_below hT hu⟩⟩
   rw [pow_zero, mul_one]
-  exact zpow_pos (hδ i (Finset.mem_sdiff.1 hi).1) _
+  exact zpow_neg_pos_of (weight_of hδ (Finset.mem_sdiff.1 hi).1)
 
 /-- **`H` has full rank** (`prf:lem4-det`): its determinant is positive when every `δ_qi > 0`. -/
-theorem det_pos (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) {u : V}
+theorem det_pos (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V}
     (hu : u ≠ T.root) :
     0 < (R T δ (-k) 0 u + S T δ (-k) 0 u) * (R T δ (-k) 0 u + S T δ (-k) 0 u) -
       (R T δ (-k) 0 u - S T δ (-k) 0 u) * (R T δ (-k) 0 u - S T δ (-k) 0 u) := by
   rw [det_H]
-  have := R_neg_zero_pos hT δ hδ k hu
-  have := S_neg_zero_pos hT δ hδ k u
+  have := R_neg_zero_pos hT δ k hδ hu
+  have := S_neg_zero_pos hT δ k hδ u
   positivity
 
 /-- **The solutions of Eq. (5)** are the point that `solveEdge` computes by Cramer's rule, from the
 rows of `S` and `R` at `u`. -/
-theorem normal_iff (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) {u : V}
+theorem normal_iff (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V}
     (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
     ((R T δ (-k) 0 u + S T δ (-k) 0 u) * x₁ + (R T δ (-k) 0 u - S T δ (-k) 0 u) * x₂ =
         R T δ (1 - k) 0 u + S T δ (1 - k) 0 u - T.len u * S T δ (-k) 0 u
@@ -205,8 +206,8 @@ theorem normal_iff (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0
           - R T δ (-k) 1 u + S T δ (-k) 1 u) ↔
       x₁ = (solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)).1 ∧
         x₂ = (solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)).2.1 := by
-  have hR := R_neg_zero_pos hT δ hδ k hu
-  have hS := S_neg_zero_pos hT δ hδ k u
+  have hR := R_neg_zero_pos hT δ k hδ hu
+  have hS := S_neg_zero_pos hT δ k hδ u
   have hdet : 4 * R T δ (-k) 0 u * S T δ (-k) 0 u ≠ 0 := by positivity
   simp only [solveEdge]
   rw [show -(k : ℤ) + 1 = 1 - k by ring]
@@ -224,7 +225,7 @@ theorem normal_iff (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0
 
 /-- At a solution `x̂` of Eq. (5), `Q(y) - Q(x̂) = R' ((y₁ - x̂₁) + (y₂ - x̂₂))² +
 S' ((y₁ - x̂₁) - (y₂ - x̂₂))²`. -/
-theorem Q_sub_Q_of_normal (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ)
+theorem Q_sub_Q_of_normal (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     {u : V} (hu : u ≠ T.root) {x₁ x₂ : ℝ}
     (h₁ : (R T δ (-k) 0 u + S T δ (-k) 0 u) * x₁ + (R T δ (-k) 0 u - S T δ (-k) 0 u) * x₂ =
         R T δ (1 - k) 0 u + S T δ (1 - k) 0 u - T.len u * S T δ (-k) 0 u
@@ -235,26 +236,33 @@ theorem Q_sub_Q_of_normal (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.le
     Q T δ k u y₁ y₂ - Q T δ k u x₁ x₂ =
       R T δ (-k) 0 u * ((y₁ - x₁) + (y₂ - x₂)) ^ 2 +
         S T δ (-k) 0 u * ((y₁ - x₁) - (y₂ - x₂)) ^ 2 := by
-  rw [lemma3 hT δ hδ k hu, lemma3 hT δ hδ k hu]
+  rw [lemma3 hT δ k hδ hu, lemma3 hT δ k hδ hu]
   linear_combination (2 * (y₁ - x₁)) * h₁ + (2 * (y₂ - x₂)) * h₂
 
 /-- **The point of `solveEdge` minimizes** `Q(P(u, x₁, x₂))`, and its third component is the
 minimum, by Eq. (S2). -/
-theorem isMinOn_solveEdge (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ)
+theorem isMinOn_solveEdge (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     {u : V} (hu : u ≠ T.root) :
     let e := solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)
     e.2.2 = Q T δ k u e.1 e.2.1 ∧ ∀ y₁ y₂ : ℝ, Q T δ k u e.1 e.2.1 ≤ Q T δ k u y₁ y₂ := by
   intro e
-  obtain ⟨h1, h2⟩ := (normal_iff hT δ hδ k hu e.1 e.2.1).2 ⟨rfl, rfl⟩
+  obtain ⟨h1, h2⟩ := (normal_iff hT δ k hδ hu e.1 e.2.1).2 ⟨rfl, rfl⟩
   refine ⟨?_, fun y₁ y₂ => ?_⟩
-  · rw [lemma3 hT δ hδ k hu]
+  · rw [lemma3 hT δ k hδ hu]
     simp only [e, solveEdge]
     rw [show -(k : ℤ) + 1 = 1 - k by ring, show -(k : ℤ) + 2 = 2 - k by ring]
-  · have := Q_sub_Q_of_normal hT δ hδ k hu h1 h2 y₁ y₂
-    have hR := R_neg_zero_pos hT δ hδ k hu
-    have hS := S_neg_zero_pos hT δ hδ k u
+  · have := Q_sub_Q_of_normal hT δ k hδ hu h1 h2 y₁ y₂
+    have hR := R_neg_zero_pos hT δ k hδ hu
+    have hS := S_neg_zero_pos hT δ k hδ u
     nlinarith [mul_nonneg hR.le (sq_nonneg ((y₁ - e.1) + (y₂ - e.2.1))),
       mul_nonneg hS.le (sq_nonneg ((y₁ - e.1) - (y₂ - e.2.1)))]
+
+/-- **Unique solution iff full rank** (`prf:lem4-det`): the system `A x₁ + B x₂ = r₁`,
+`B x₁ + A x₂ = r₂` of Eq. (5), with `A = R' + S'` and `B = R' - S'`, has exactly one solution exactly
+when the determinant `A² - B²` of its matrix is not zero. -/
+theorem existsUnique_iff_det_ne_zero (A B r₁ r₂ : ℝ) :
+    (∃! x : ℝ × ℝ, A * x.1 + B * x.2 = r₁ ∧ B * x.1 + A * x.2 = r₂) ↔ A * A - B * B ≠ 0 := by
+  sorry
 
 /-- **The "if" of `prf:thm1-iff` fails**: for `k = 0` the determinant of `H` is positive for any
 distances, zero distances included, so Eq. (5) has one solution. -/
@@ -268,5 +276,14 @@ theorem det_pos_of_k_eq_zero (hT : T.IsTree) (δ : V → ℝ) {u : V} (hu : u �
     refine Finset.sum_pos (fun i _ => by simp) ⟨T.root, Finset.mem_sdiff.2
       ⟨T.root_mem_leaves, RootedTree.root_not_mem_below hT hu⟩⟩
   positivity
+
+/-- **For `k = 0`, the rule for a zero distance is not optimal** (`prf:zero`): the proof of
+Theorem 1 places `q` at a leaf `i` with `δ_qi = 0` ("we make `q` sister to `i`", line 815). On the
+tree with two leaves, with `k = 0`, `δ_q0 = 3` and `δ_q1 = 0`, that placement (`x₁ = 0`,
+`x₂ = l(1)` on the edge above `1`) has error `4`, and the placement `x₁ = 1`, `x₂ = 2` has error
+`0`. -/
+theorem zero_rule_counterexample :
+    Q twoLeaves ![3, 0] 0 1 0 (twoLeaves.len 1) = 4 ∧ Q twoLeaves ![3, 0] 0 1 1 2 = 0 := by
+  sorry
 
 end Apples

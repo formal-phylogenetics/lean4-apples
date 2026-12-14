@@ -33,6 +33,8 @@ returns its result `val`, the number `time` of elementary operations it performs
 `space` of memory cells it allocates. The unit-cost model charges one unit for an arithmetic
 operation on real numbers, a comparison, a test, a read or a write of a table entry, and a step
 of a loop, and `|a| + 1` units for a power `δ^a` (repeated multiplication and one inversion).
+Reading the parent of a node, the length of an edge or a distance `δ_qi` is a read of the input,
+one unit; the binomial coefficients `C(b, j)`, `b ≤ B`, are constants of the program.
 The tree is given as the input of a placement method reads it: its nodes in the order of a
 post-order traversal (as a Newick string lists them), each with its parent, the length of the
 edge above it and whether it is a leaf (`IsPostorder`). The tables `S` and `R` have one row per
@@ -219,7 +221,7 @@ def sPass (T : RootedTree V) (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : L
     Run (V → ℤ → ℕ → ℝ) := do
   alloc (Fintype.card V * (as.length * (B + 1)))
   let S₀ ← ord.foldlM (fun S v => do
-      tick (1 + rowCost as B (fun _ => 1) + powCost as)
+      tick (2 + rowCost as B (fun _ => 1) + powCost as)
       pure (Function.update S v fun a b =>
         if v ≠ T.root ∧ T.IsLeaf v ∧ b = 0 then δ v ^ a else 0))
     (fun _ _ _ => 0)
@@ -227,27 +229,28 @@ def sPass (T : RootedTree V) (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : L
       tick 1
       if u = T.root then pure S
       else do
-        tick (rowCost as B fun b => transferCost b + 3)
+        tick (2 + rowCost as B fun b => transferCost b + 3)
         pure (Function.update S (T.parent u) fun a b =>
           S (T.parent u) a b + transfer (T.len u) (S u) a b))
     S₀
 
 /-- The pre-order traversal of Lemma 2: the table `R` of the rows `R(a, b, u)`, from the table `S`.
+It visits the nodes in the reverse of the post-order (`List.foldrM`), in which every node comes
+after its parent.
 The child `1'` of the root has `R(a, 0, 1') = δ_q1^a` and `R(a, b, 1') = 0` for `b > 0`. Below it,
 the row of `u` is computed from the row of its parent `p(u)` by Eq. (4), where the sum over the
 siblings of `u` is the row of `p(u)` in `S` less the term of `u` (Eq. (3) at `p(u)`). -/
 def rPass (T : RootedTree V) (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : List V)
     (S : V → ℤ → ℕ → ℝ) : Run (V → ℤ → ℕ → ℝ) := do
   alloc (Fintype.card V * (as.length * (B + 1)))
-  tick ord.length
-  ord.reverse.foldlM (fun R u => do
-      tick 2
+  ord.foldrM (fun u R => do
+      tick 3
       if u = T.root then pure R
       else if T.parent u = T.root then do
-        tick (rowCost as B (fun _ => 1) + powCost as)
+        tick (1 + rowCost as B (fun _ => 1) + powCost as)
         pure (Function.update R u fun a b => if b = 0 then δ T.root ^ a else 0)
       else do
-        tick (rowCost as B fun b => 2 * transferCost b + 4)
+        tick (2 + rowCost as B fun b => 2 * transferCost b + 4)
         pure (Function.update R u fun a b =>
           transfer (T.len (T.parent u)) (R (T.parent u)) a b +
             (S (T.parent u) a b - transfer (T.len u) (S u) a b)))
@@ -271,7 +274,8 @@ def solveEdge (k : ℕ) (l : ℝ) (Su Ru : ℤ → ℕ → ℝ) : ℝ × ℝ × 
       2 * z * (Su a 1 - Su (a + 1) 0) + y ^ 2 * Rp + z ^ 2 * Sp - 2 * Ru (a + 1) 1 -
       2 * Su (a + 1) 1)
 
-/-- The cost of `solveEdge`: reading its fourteen entries and its arithmetic operations. -/
+/-- A bound on the cost of `solveEdge`: reading its twelve table entries, and its arithmetic
+operations, about fifty. -/
 def solveCost : ℕ := 80
 
 /-- **The algorithm of Theorem 1.** The two traversals of Lemma 2 compute the rows of `S` and `R`
@@ -287,7 +291,7 @@ def apples (T : RootedTree V) (ord : List V) (δ : V → ℝ) (k : ℕ) : Run (O
       tick 1
       if u = T.root then pure best
       else do
-        tick (solveCost + 2)
+        tick (solveCost + 3)
         let e := solveEdge k (T.len u) (S u) (R u)
         pure (match best with
           | none => some (u, e)

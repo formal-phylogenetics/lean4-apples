@@ -1,31 +1,35 @@
 # The routes of the proofs of Balaban, Sarmashghi, Mirarab (2020), APPLES, Syst. Biol. 69(3):566-578,
-# and its online appendix (Supplementary Appendix 1). The paper has no TeX source and no labels: the
-# labels are this formalization's, written by hand from the published text. Columns: label,
-# environment, whether the paper proves it (1 or 0), the labels its proof cites.
+# and of its online appendix (Supplementary Appendix 1). The paper has no TeX source and no labels:
+# the labels are this formalization's, written by hand from the published text. Columns: label,
+# environment, whether the paper argues for it (1) or states it without an argument (0), and the
+# labels that its argument cites.
 #
 # Numbered results (appendix, lines 776-819). Theorem 1 cites Lemmas 2, 3 and 4 (lines 808-812).
 thm:1	theorem	1	lem:2,lem:3,lem:4
 lem:2	lemma	1	
+# Eq. (S1) is the first step of the proof of Lemma 3 (line 791); the proof of Lemma 4 recalls it.
 lem:3	lemma	1	eq:S1
 lem:4	lemma	1	eq:S1
 lem:5	lemma	1	
-# Eq. (S1), the first step of the proof of Lemma 3 (line 791), recalled in the proof of Lemma 4.
 eq:S1	equation	1	
 # Claims in the running text of the paper (pages 567-571).
-txt:sprime0	claim	1	
-txt:induces	claim	1	
-txt:count	claim	1	
-txt:naive	claim	1	
-txt:nonneg	claim	1	
+txt:sprime0	claim	0	
+txt:induces	claim	0	
+txt:count	claim	0	
+txt:naive	claim	1	txt:count
+txt:eval	claim	1	lem:3
+txt:nonneg	claim	0	
 txt:boundary	claim	1	lem:5
 txt:me	claim	1	
-txt:hybrid	claim	1	
+txt:hybrid	claim	0	
 txt:delta-nonneg	claim	1	
-# Claims inside the appendix's proofs (lines 787-789, 801-806, 813-815).
+txt:denovo	claim	0	
+txt:jc69	claim	0	
+# Claims inside the appendix's proofs (lines 787-789, 799-806, 813-815).
 prf:lem2-cost	claim	1	
 prf:lem4-det	claim	1	
-prf:thm1-iff	claim	1	
-prf:zero	claim	1	
+prf:thm1-iff	claim	0	lem:4
+prf:zero	claim	0	
 # The captions of Figs. 3 and 4.
-fig3:log	claim	1	
-fig4:log	claim	1	
+fig3:log	claim	0	
+fig4:log	claim	0	

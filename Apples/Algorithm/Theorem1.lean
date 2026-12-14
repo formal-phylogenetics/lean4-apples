@@ -14,11 +14,18 @@ computes the error of that optimum in constant time (Lemma 3), and keeps the bes
 The proof says "each node is processed in linear time" (line 812); it is processed in constant
 time, which is what the conclusion, linear time in all, needs.
 
-The distances are assumed positive, as in the proof: the weights `δ_qi^{-k}` are not defined at
-`δ_qi = 0` for `k ≥ 1`, and the paper handles a zero distance by placing `q` at the leaf `i`
-(`RootedTree.place_dist_self_leaf`). The tree is phylogenetic, with no node of degree two: on a
-tree with nodes of degree two the number of nodes, and so the work, is not bounded by a function of
-`n`.
+The weights `δ_qi^{-k}` are those of the paper: either `k = 0`, and all weights are `1`, or every
+distance is positive; for `k ≥ 1` a weight is not defined at `δ_qi = 0`. The proof handles a zero
+distance by placing `q` at the leaf `i` ("we make `q` sister to `i`", line 815;
+`RootedTree.place_dist_self_leaf`). For `k = 0`, where a zero distance is allowed, that placement
+need not be optimal (`zero_rule_counterexample`), and the program does not use it: Eq. (5) has
+one solution whatever the distances (`det_pos_of_k_eq_zero`). The tree is phylogenetic, with no
+node of degree two: on a tree with nodes of degree two the number of nodes, and so the work, is
+not bounded by a function of `n`.
+
+The problem is the paper's LSPP, over all placements with any `x₁` and `x₂`, as the proof's use of
+Lemma 4 reads it. The constraints `0 ≤ x₁`, `0 ≤ x₂ ≤ l(u)` are imposed after Lemma 5
+(`Apples.solveEdgeBox`).
 -/
 
 @[expose] public noncomputable section
@@ -31,10 +38,10 @@ namespace Apples
 variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V}
 
 /-- **Theorem 1** (`thm:1`): on a phylogenetic tree with `n` leaves, rooted at its leaf `1` and
-given in post-order, and for distances `δ_qi > 0`, `apples` returns an optimal placement with
+given in post-order, with `k = 0` or all distances `δ_qi > 0`, `apples` returns an optimal placement with
 between `n` and `(900 + 6k) n` operations and between `n` and `36 n` memory cells. -/
 theorem theorem1 (hT : T.IsPhylogenetic) {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
-    (hδ : ∀ i ∈ T.leaves, 0 < δ i) (k : ℕ) :
+    (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) :
     ∃ u x₁ x₂, (apples T ord δ k).val = some (u, x₁, x₂) ∧ u ≠ T.root ∧
       (∀ v, v ≠ T.root → ∀ y₁ y₂ : ℝ, Q T δ k u x₁ x₂ ≤ Q T δ k v y₁ y₂) ∧
       T.leaves.card ≤ (apples T ord δ k).time ∧
