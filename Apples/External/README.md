@@ -1,13 +1,6 @@
 # The results the paper cites
 
-One directory per source, `Apples/External/<Source>/`, with modules
-`Apples.External.<Source>.…`,
-declarations in the namespace `External.<Source>`, and a `README.md` giving the source, the
-statement, and how the paper uses it. Each result is stated in its source's terms and proved
-(formalize-math-paper, Phase 5). These modules import Mathlib, `Apples/Basic/` and the libraries
-this repository requires, never the paper's library.
-
-A source that another repository of the collection already formalizes (lean4-phylogenetics, a
-hub's library, or the repository of a paper) is not formalized again: its statement here is
-proved from that repository's theorem (lean4-phylogenetics, docs/CONVENTIONS.md, Sections 4
-and 6).
+The paper's proofs cite no result from the literature: this directory holds no module. The
+standard facts that the proofs use (Fermat's rule, convexity from a positive semidefinite Hessian,
+the binomial theorem, Cramer's rule) are Mathlib's or are proved in `Apples/Basic/`, and the
+citations that give context are listed in Section 2 of the report (`docs/Apples/REPORT.md`).

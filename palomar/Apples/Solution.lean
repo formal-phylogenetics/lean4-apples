@@ -1,13 +1,27 @@
 module
 
+public import Apples.Algorithm.Cost
 public import Apples.Algorithm.CostModel
+public import Apples.Algorithm.DegreeTwo
 public import Apples.Algorithm.Hybrid
+public import Apples.Algorithm.Lemma2
+public import Apples.Algorithm.Lemma3
+public import Apples.Algorithm.Lemma4
 public import Apples.Algorithm.Lemma5
 public import Apples.Algorithm.MinimumEvolution
 public import Apples.Algorithm.Naive
+public import Apples.Algorithm.Program
+public import Apples.Algorithm.RunLemmas
 public import Apples.Algorithm.Theorem1
+public import Apples.Basic.Algebra.BigOperators.SymmDiff
+public import Apples.Basic.Analysis.Convex.Quadratic
 public import Apples.Benchmark.DeltaError
 public import Apples.Benchmark.Figures
+public import Apples.Defs
+public import Apples.Description.Counts
+public import Apples.Description.JukesCantor
+public import Apples.Description.Notation
+public import Apples.Description.Placement
 
 /-! # APPLES (Balaban, Sarmashghi, Mirarab 2020): the proofs of the statements of record
 

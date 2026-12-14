@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "APPLES: least-squares phylogenetic placement in linear time"
+  description: >-
+    A Lean 4 formalization of Metin Balaban, Shahab Sarmashghi and Siavash Mirarab (2020), "APPLES:
+    Scalable Distance-Based Phylogenetic Placement with or without Alignments", Systematic Biology
+    69(3):566-578, with its online appendix. APPLES places a query on a backbone tree with branch
+    lengths, given the query's distances to the leaves, by minimizing a weighted least-squares error
+    over all edges and all pendant and attachment lengths.
+
+
+    Proved: Theorem 1 (the least-squares placement problem is solved in Theta(n) time and memory),
+    for the algorithm written as a program in a unit-cost semantics with time and memory, which is
+    CSLib's time monad: it returns an optimal placement, with between n and (900 + 6k) n operations
+    and between n and 36 n memory cells on a phylogenetic tree with n leaves. Lemmas 2 to 5: the
+    recursions of the dynamic program, the error of a placement from its sums (Eq. S2), the normal
+    equations of the optimum on an edge, and convexity, with the imposition of the constraints on
+    the branch lengths by optimal boundary points. Also the claims of the running text: the number
+    of placements, the naive Theta(n^2) algorithm, the minimum evolution criterion, the hybrid
+    selection in O(n log log n) comparisons, the nonnegativity of the delta error, the
+    Jukes-Cantor correction and the fits of Figs. 3 and 4.
+
+
+    The audit records two statements that are false as printed and are proved in corrected form:
+    Eq. (3) of Lemma 2 at the root for b = 0, and the quadratic coefficients of Eq. (S2) of Lemma 3,
+    a misprint. Three claims inside the appendix's proofs do not hold as written: the Hessian's
+    eigenvalues are off by a factor 2, a system's solvability "iff" fails for k = 0, and the rule
+    for a zero distance is not optimal for k = 0. The constant time per node of the pre-order
+    traversal holds only on trees of bounded degree; the formalization computes the sum over the
+    siblings from the parent's row instead, so that Theorem 1 holds on every phylogenetic tree.
+
+
+    No result of the literature is assumed. No person has reviewed the proofs.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS"]
+  msc2020: ["92D15", "68W40", "05C05", "90C20"]
+
+sources:
+  - title: "APPLES: Scalable Distance-Based Phylogenetic Placement with or without Alignments"
+    authors:
+      - "Metin Balaban"
+      - "Shahab Sarmashghi"
+      - "Siavash Mirarab"
+    id: "doi:10.1093/sysbio/syz063"
+    type: "article"
+    location: "https://doi.org/10.1093/sysbio/syz063"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      The published version (Systematic Biology 69(3):566-578, 2020) and its online appendix
+      (Supplementary Appendix 1, Dryad doi:10.5061/dryad.78nf7dq), which holds the proofs of
+      Lemmas 2 to 5 and Theorem 1; docs/Apples/REPORT.md lists the readings, the corrected
+      statements and the departure from the paper's proofs.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Unconditional. Proves Theorem 1 for the algorithm of its proof written as a program in a
+    unit-cost semantics (an optimal placement, Theta(n) time and memory on phylogenetic trees),
+    Lemma 2's recursions (Eq. (3) at every node that is not a leaf and at the root for b >= 1,
+    Eq. (4), their boundary conditions, and the two traversals in Theta(n) time), Lemma 3 (Eqs. (S1)
+    and (S2), corrected, and the error of a placement in constant time), Lemma 4 (the normal
+    equations, det H = 4R'S' > 0, and a unique solution exactly when H has full rank), Lemma 5
+    (convexity, by the Hessian, with its eigenvalues), the imposition of the constraints on the
+    branch lengths by optimal boundary points, that the placement tree induces the backbone in
+    topology and lengths, the number of placements (2n - 3 on binary trees, at most 2n - 3 on
+    phylogenetic trees), the naive algorithm in Theta(n^2), the minimum evolution criterion as the
+    least pendant length, the hybrid selection in O(n log log n) comparisons, the nonnegativity of
+    the delta error and a de novo placement with a positive one, the Jukes-Cantor correction, and
+    the fits of Figs. 3 and 4. Refutes, with counterexamples in Lean, Eq. (3) at the root for b = 0,
+    the printed Eq. (S2), the "if" of "no solution iff some distance <= 0", and the optimality of
+    the zero-distance rule for k = 0; shows that Eq. (4)'s sibling sums total m(m - 1) terms on a
+    star and that Theorem 1's bound needs a tree without nodes of degree two. Not formalized: the
+    experiments, and the citations that give context (the NP-completeness of least-squares fitting,
+    the statistical consistency of corrected distances, the statements about Desper and Gascuel's
+    method).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: "TO FILL"
+      cost:
+        wall_time: "TO FILL"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "TO FILL"
+  spend_usd: "not tracked"
+  notes: "TO FILL"
+
+fidelity:
+  divergences: >-
+    Readings: the backbone is a rooted tree on a finite type given by parents and edge lengths,
+    rooted at the leaf 1, and phylogenetic (no node of degree two) for Theorem 1's bound; a
+    placement allows any real x1, x2, as the proof's use of Lemma 4 reads LSPP; the weights
+    delta^-k are assumed defined (k = 0, or every distance positive); Theta(n) is read as explicit
+    bounds for a program in a unit-cost semantics, with the tree given in post-order; the hybrid's
+    Theta(n log log n) is read as a bound from above on the comparisons of a selection. Corrected
+    statements: Eq. (3) at the root for b = 0 (false as printed), and Eq. (S2) (a misprint). One
+    departure from the paper's proofs: in Theorem 1, the pre-order traversal of Lemma 2 takes the
+    sum over the siblings in Eq. (4) as the parent's row of S less the node's own term, because the
+    paper's sum is not constant time per node on trees of unbounded degree.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    No person has reviewed the proofs. Agents other than the provers reviewed the statements
+    against the paper and its appendix, compared the proofs with the paper's, and checked the
+    report's findings and its account of the literature; docs/Apples/CREDITS.md says which.
+
+alignment:
+  namespace: "ApplesChallenge"
+  statements:
+    - source: "Theorem 1"
+      lean: "ApplesChallenge.theorem1"
+    - source: "Lemma 2, Eq. (3)"
+      lean: "ApplesChallenge.lemma2_eq3"
+    - source: "Lemma 2, Eq. (3), boundary"
+      lean: "ApplesChallenge.lemma2_eq3_leaf"
+    - source: "Lemma 2, Eq. (4)"
+      lean: "ApplesChallenge.lemma2_eq4"
+    - source: "Lemma 2, Eq. (4), boundary"
+      lean: "ApplesChallenge.lemma2_eq4_base"
+    - source: "Lemma 3, Eq. (S2)"
+      lean: "ApplesChallenge.lemma3"
+    - source: "Lemma 4, Eq. (5)"
+      lean: "ApplesChallenge.lemma4"
+    - source: "Lemma 5"
+      lean: "ApplesChallenge.lemma5"
+    - source: "Eq. (S1), Fig. 1"
+      lean: "ApplesChallenge.place_dist"
+    - source: "Fig. 1: the placement tree"
+      lean: "ApplesChallenge.place_isRootedAtLeaf"
+    - source: "Background and Notations: path lengths"
+      lean: "ApplesChallenge.dist_parent"
+    - source: "Background and Notations: path lengths"
+      lean: "ApplesChallenge.dist_add_of_isAncestor"

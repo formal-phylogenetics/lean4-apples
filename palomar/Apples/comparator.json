@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Apples.Challenge",
+  "solution_module": "Apples.Solution",
+  "theorem_names": [
+    "ApplesChallenge.dist_parent",
+    "ApplesChallenge.dist_add_of_isAncestor",
+    "ApplesChallenge.place_isRootedAtLeaf",
+    "ApplesChallenge.place_dist",
+    "ApplesChallenge.lemma2_eq3",
+    "ApplesChallenge.lemma2_eq3_leaf",
+    "ApplesChallenge.lemma2_eq4",
+    "ApplesChallenge.lemma2_eq4_base",
+    "ApplesChallenge.lemma3",
+    "ApplesChallenge.lemma4",
+    "ApplesChallenge.lemma5",
+    "ApplesChallenge.theorem1"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
