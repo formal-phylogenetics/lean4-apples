@@ -135,7 +135,9 @@ fidelity:
 review:
   status: "self-assessed"
   reviewers:
-    - "none"
+    - "Claude Opus 5.5 (claude-opus-5-5) sub-agents, other than the writers: the statements against the paper and its appendix"
+    - "Claude Opus 5.5 (claude-opus-5-5) sub-agents, other than the provers: the formal proofs against the paper's"
+    - "Claude Opus 5.5 (claude-opus-5-5) sub-agents, other than the writers: the report's findings and its literature section against their sources"
   notes: >-
     No person has reviewed the proofs. Agents other than the provers reviewed the statements
     against the paper and its appendix, compared the proofs with the paper's, and checked the
