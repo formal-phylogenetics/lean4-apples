@@ -159,16 +159,17 @@ The toolchain is Lean `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain), [`lake-
 
 ## Related work
 
-- The problem on one edge, with its constraints, was solved in constant time from four sums by
+- The optimum on one edge, with its constraints, was computed in constant time from four sums by
   Makarenkov and Leclerc ([J. Classif. 16:3–26, 1999](https://doi.org/10.1007/s003579900040)),
-  inside a stepwise construction of trees; the paper does not cite it. The computation of the sums
-  for every edge of a given tree by two traversals (Lemma 2, Theorem 1) is the paper's.
-- Least squares on a fixed tree: Cavalli-Sforza and Edwards (1967), Fitch and Margoliash (1967),
-  and the fast algorithms of Bryant and Waddell (1998); minimum evolution placement: Desper and
+  inside a stepwise construction of trees; the paper does not cite it. The error of the optimum in
+  constant time (Lemma 3), the convexity (Lemma 5) and the computation of the sums for every edge
+  of a given tree by two traversals (Lemma 2, Theorem 1) are the paper's.
+- Least-squares criteria: Cavalli-Sforza and Edwards (1967), Fitch and Margoliash (1967); least
+  squares on a fixed tree: Bryant and Waddell (1998); minimum evolution placement: Desper and
   Gascuel (2002), PhyClass (2015).
 - Since the paper: APPLES-2 (2022) changes the weights and runs the dynamic program on an induced
   tree, MISA (2020) places the two parts of a mixture, and DEPP, C-DEPP and kf2vec place learned
-  distances. No later work corrects the paper.
+  distances. No later work that corrects the paper was found.
 - No other formalization of least-squares placement was found.
 
 [Section 10 of the report](docs/Apples/REPORT.md#10-the-paper-in-the-literature) has the sources and

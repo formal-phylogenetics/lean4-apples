@@ -358,45 +358,50 @@ only in its abstract; every other work below was read in the parts that concern 
 
 ### Before the paper
 
-- **Least-squares fitting.** Cavalli-Sforza and Edwards fit the branch lengths of a fixed tree by
+- **Least-squares criteria.** Cavalli-Sforza and Edwards fit the branch lengths of a fixed tree by
   least squares and compare trees by the residual sum of squares
-  ([Evolution 21:550–570, 1967](https://doi.org/10.1111/j.1558-5646.1967.tb03411.x); the paper
-  cites the companion article in Am. J. Hum. Genet., which was not read). Fitch and Margoliash
+  ([Evolution 21:550–570, 1967](https://doi.org/10.1111/j.1558-5646.1967.tb03411.x), the same
+  article as the Am. J. Hum. Genet. printing that the paper cites). Fitch and Margoliash
   weight each squared difference by the inverse square of the distance, the paper's `k = 2`
   ([Science 155:279–284, 1967](https://doi.org/10.1126/science.155.3760.279)). Day proves that
   least-squares tree fitting is NP-complete
   ([Bull. Math. Biol. 49:461–467, 1987](https://doi.org/10.1007/BF02458863), *abstract*; E1).
 - **Least squares on a fixed tree in low polynomial time.** Bryant and Waddell compute the OLS
   branch lengths of a tree with `N` leaves in `O(N²)`, the WLS lengths in `O(N³)` and the GLS
-  lengths in `O(N⁴)`, by recursions between adjacent edges on sums over the pairs of leaves that an
-  edge separates, the same kind of computation as the paper's `S` and `R`
-  ([Mol. Biol. Evol. 15:1346–1359, 1998](https://doi.org/10.1093/oxfordjournals.molbev.a025863)).
-  They fit every branch to the full distance matrix and do not add a leaf. The paper does not cite
-  them.
+  lengths in `O(N⁴)`
+  ([Mol. Biol. Evol. 15:1346–1359, 1998](https://doi.org/10.1093/oxfordjournals.molbev.a025863),
+  *abstract*). They fit every branch to the full distance matrix and do not add a leaf. The paper
+  does not cite them.
 - **The paper's problem on one edge.** Makarenkov and Leclerc build a tree by adding leaves one at
   a time, with the lengths of the current tree held fixed
-  ([J. Classif. 16:3–26, 1999](https://doi.org/10.1007/s003579900040)). For each edge they
-  minimize the weighted least-squares error of the new leaf's distances, with any weights, over the
-  pendant length `γ ≥ 0` and the position `α` of the attachment point between the ends of the edge,
-  in constant time from four sums over the leaves, by examining the interior stationary point and
-  the boundary cases; the best edge is kept. With `γ = x₁` and `α = d(1, p(u)) + x₂`, this is the
-  paper's problem on the edge `(p(u), u)` with its constraints, and the interior stationary point
-  solves Eq. (5); neither paper states this correspondence. So the content of Lemmas 3 to 5 on one
-  edge (the error in constant time, the optimum and its boundary cases) was known in 1999, without
-  the convexity of Lemma 5, which the 1999 paper does not prove. Its sums are computed for each
-  edge from the leaves, `O(n)` each, or updated while the tree grows, `O(n³)` for a whole tree. The
-  computation of the sums for every edge of a given tree by two traversals, Lemma 2 and with it
-  Theorem 1, is what the paper adds. The paper does not cite this work.
+  ([J. Classif. 16:3–26, 1999](https://doi.org/10.1007/s003579900040); the algorithm is from
+  Makarenkov's thesis of 1997). For an edge and a leaf to add, they minimize the weighted
+  least-squares error of the leaf's distances, with any weights, over the pendant length `γ ≥ 0`
+  and the distance `α` from a fixed leaf to the attachment point, between the ends of the edge
+  (p. 8), and solve it from four sums over the leaves by examining the interior stationary point
+  and the boundary cases (p. 9); they keep the best pair of a leaf and an edge (p. 10). With the
+  fixed leaf the paper's leaf `1`, `γ = x₁` and `α = d(1, p(u)) + x₂`, this is
+  the paper's problem on the edge `(p(u), u)` with its constraints, and the interior stationary
+  point solves Eq. (5); neither paper states the correspondence, and it holds for the objective as
+  expanded, not for the printed `μ₂`, whose sign is wrong on pp. 8 and 9. So the optimum on an edge
+  of Lemma 4, with the boundary cases of Lemma 5's use, was known in 1999. The error of the optimum
+  was not: the expansion on p. 8 deletes the term `Σ w_i k_i²`, which depends on the edge, and the
+  four sums do not give it. The error in constant time (Lemma 3), the convexity (Lemma 5, which the
+  1999 paper does not prove) and the computation of the sums for every edge of a given tree by two
+  traversals (Lemma 2, and with it Theorem 1) are the paper's; the 1999 paper computes its sums
+  for each edge from the leaves, `O(n)` each, or updates them while the tree grows, `O(n³)` for the
+  whole construction (pp. 10–12). The paper does not cite this work.
 - **Minimum evolution placement.** Desper and Gascuel insert a taxon by the OLS minimum evolution
   criterion in `O(k)` on a tree of `k` leaves, from averages of the distances among the backbone's
   taxa, refitting every branch and returning no pendant length
-  ([J. Comput. Biol. 9:687–705, 2002](https://doi.org/10.1089/106652702761034136)); the paper's
-  account of it in its Discussion agrees with this text. PhyClass places metagenomic reads on a fixed
-  reference tree by minimum evolution, from the distances among all the sequences
-  ([BMC Genomics 16(Suppl 1):S13, 2015](https://doi.org/10.1186/1471-2164-16-S1-S13)): distance-based
-  placement on a given backbone existed before the paper wrote that "no existing tool can perform
-  distance-based placement of a query sequence on a given backbone" (p. 567). The paper does not
-  cite it.
+  ([J. Comput. Biol. 9:687–705, 2002](https://doi.org/10.1089/106652702761034136)). The paper's
+  Discussion (p. 576) notes that on a given tree this needs a `Θ(n²)` precomputation from the
+  distances among the backbone's sequences, unless it is shared by `Θ(n)` queries. PhyClass places
+  metagenomic reads on a fixed reference tree by minimum evolution, from the distances among all
+  the sequences ([BMC Genomics 16(Suppl 1):S13, 2015](https://doi.org/10.1186/1471-2164-16-S1-S13)):
+  distance-based placement on a given backbone existed before the paper wrote that "no existing
+  tool can perform distance-based placement of a query sequence on a given backbone" (p. 567). The
+  paper does not cite it.
 - **Likelihood placement.** pplacer precomputes what each placement needs by two traversals of the
   tree, in time and memory "essentially linear" in the number of reference taxa
   ([BMC Bioinformatics 11:538, 2010](https://doi.org/10.1186/1471-2105-11-538)), the pattern of
@@ -418,13 +423,16 @@ and INSTRAL, from the same group, places on species trees by quartet scores
 The works below were chosen from the lists of the works that cite the paper in OpenAlex and
 Semantic Scholar, screened by their abstracts: those that restate, change, generalize or analyze
 the least-squares placement problem were read. Those that only run or benchmark APPLES (App-SpaM,
-PEWO, the review of Czech et al. 2022, the scalable likelihood methods) are left out.
+PEWO, the review of Czech et al. 2022, the scalable likelihood methods) are left out, and so is
+DIPPER, which builds trees by distance-based placement with the criterion of the least added
+length ([Nat. Comput. Sci. 6:816–825, 2026](https://doi.org/10.1038/s43588-026-01015-8)).
 
-- **APPLES-2** changes the objective: distances above a threshold get weight `0`, the dynamic
-  program runs on the backbone induced by the taxa whose distances are computed, and it adds the
-  balanced minimum evolution weights `2^{−(1+τ_qi)}`, which depend on the placement
-  ([Mol. Ecol. Resour. 22:1213–1227, 2022](https://doi.org/10.1111/1755-0998.13527); bioRxiv
-  2021-02-14). Its dynamic program is described in words, without recurrences or proof.
+- **APPLES-2** changes the objective: distances above a threshold get weight `0`, except those to
+  the nearest taxa, the dynamic program runs on the backbone induced by the taxa whose distances
+  are computed, and it adds the balanced minimum evolution weights `2^{−(1+τ_qi)}`, which depend on
+  the placement ([Mol. Ecol. Resour. 22:1213–1227, 2022](https://doi.org/10.1111/1755-0998.13527);
+  bioRxiv 2021-02-14). Its main text describes the dynamic program in words, without recurrences
+  or proof. It also measures how the placement scales with the number of queries.
 - **Double placement.** MISA places the two constituents of a mixed sample on two edges, an
   unweighted least-squares problem with nonlinear constraints solved numerically for each pair of
   edges ([Bioinformatics 36(Suppl 1):i335–i343, 2020](https://doi.org/10.1093/bioinformatics/btaa489)).
@@ -436,16 +444,18 @@ PEWO, the review of Czech et al. 2022, the scalable likelihood methods) are left
   ([Biology 11:1256, 2022](https://doi.org/10.3390/biology11091256)) and kf2vec
   ([Mol. Ecol. Resour. 25:e70055, 2025](https://doi.org/10.1111/1755-0998.70055)) learn distances
   and place them with APPLES-2.
-- **Limits of the criterion.** The supplement of krepp observes that least-squares placement works
-  well only when the query's distances are on the scale of the backbone's branch lengths
-  ([Genome Biol. 27:108, 2026](https://doi.org/10.1186/s13059-026-03999-y)), a point that the
-  paper's Discussion makes.
-- **Mixtures on several edges.** DecoDiPhy places one mixture on several edges with abundances, by
-  unweighted least squares, and shows that the sources are identifiable only in part (preprint,
-  [bioRxiv, 2026](https://doi.org/10.64898/2026.01.18.700179)); with one source its problem is the
-  unweighted least-squares placement of one leaf. Tang claims an exact algorithm for the least
-  number of sources, single-exponential in that number, W[1]-hardness when references are missing,
-  and NP-completeness on restricted instances (preprint,
+- **Distances.** Balaban et al. estimate distances under a model with no strand bias from k-mers,
+  genome skims included ([Bioinformatics Advances 2:vbac055, 2022](https://doi.org/10.1093/bioadv/vbac055)),
+  a direction that the paper's Discussion proposes. krepp estimates read distances by maximum
+  pseudo-likelihood and does not use least-squares placement, which "faces a subtle challenge …
+  related to variable rates of evolution across the genome"
+  ([Genome Biol. 27:108, 2026](https://doi.org/10.1186/s13059-026-03999-y)).
+- **Mixtures on several edges.** DecoDiPhy places one mixture on several edges with abundances,
+  and shows that the sources are identifiable only in part (preprint,
+  [bioRxiv, 2026](https://doi.org/10.64898/2026.01.18.700179)). Tang, in the same model, claims an
+  exact algorithm for the least number of sources that explain a distance profile within a
+  tolerance, single-exponential in that number, W[1]-hardness when references are missing, and
+  NP-completeness on restricted instances (preprint,
   [arXiv:2610.30776](https://arxiv.org/abs/2610.30776), 2026).
 - **Corrections.** None found. Crossref records no erratum; the issues of the software's
   repository concern the software; no work read mentions a finding of Section 3, and none
@@ -473,16 +483,26 @@ squares on trees.
 
 - **The paper's own questions** (Discussion, p. 576) are experimental: combining APPLES with other
   alignment-free distances, computing log-det or GTR distances from genome skims, scaling to many
-  queries, and estimating model parameters on the backbone. None is a mathematical statement.
+  queries, and estimating model parameters on the backbone, or distances simultaneously. None is a
+  mathematical statement, and later work has taken up several (Section 10: APPLES-2 for the number
+  of queries, DEPP and kf2vec for learned distances, Balaban et al. 2022 for distances from
+  genome skims).
 - **Accuracy under noisy distances.** With exact tree distances the least-squares placement has
   error `0` at the true placement, which is then optimal; how far the distances may be from tree
   distances before the optimal edge changes, as a function of the shortest edge and of the weights
-  `δ^{−k}`, is not studied in the paper (the analogue of the safety radius of distance methods).
+  `δ^{−k}`, is not studied in the paper, nor in the later work found (the analogue of the safety
+  radius of distance methods of tree reconstruction, Atteson 1999).
 - **Consistency from sequences.** For distances corrected under a model (the paper's JC69, E2), the
-  sequence length that makes the least-squares placement correct with high probability.
+  sequence length that makes the least-squares placement correct with high probability. Such
+  lengths are known for distance methods that reconstruct a tree from short distances (Roch,
+  [Science 327:1376–1379, 2010](https://doi.org/10.1126/science.1182300)) or build it by
+  constrained insertion (Zhang, Rao and Warnow,
+  [Algorithms Mol. Biol. 14:2, 2019](https://doi.org/10.1186/s13015-019-0136-9)), not for the
+  criteria of the paper.
 - **Many queries.** The paper places each query independently. Placing several queries jointly,
   with each one able to attach to the others' edges, is a least-squares fitting problem whose
-  complexity the paper does not address.
+  complexity the paper does not address; Day's NP-completeness of least-squares fitting (E1) is
+  the starting point for its hardness.
 
 ### Simpler proofs
 
