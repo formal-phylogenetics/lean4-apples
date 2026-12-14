@@ -190,7 +190,8 @@ precomputed set of the library's constants; looking up each constant's module in
 
 The libraries checked are this repository's and the libraries of the collection that it requires
 (`isLibraryModule`), so that one run checks every axiom that a result depends on. The paper's
-proofs cite no prior result: `externalResults` is empty. Keep one `import all` line per module of the libraries, each on its own line: a module that is
+proofs cite no prior result: `externalResults` is empty. Keep one `import all` line per module of
+the libraries, each on its own line: a module that is
 missing is still imported through the others, but without its proofs, and the audit then misses the
 axioms and the routes inside them. The CI template checks the list.
 -/

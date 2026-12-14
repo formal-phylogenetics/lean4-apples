@@ -44,6 +44,7 @@ namespace Apples
 
 variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V}
 
+omit [Fintype V] [DecidableEq V] in
 /-- The binomial expansion of `Σ_{i ∈ I} δ^a (l + d_i)^b`. -/
 theorem sum_mul_add_pow (I : Finset V) (δ d : V → ℝ) (a : ℤ) (l : ℝ) (b : ℕ) :
     ∑ i ∈ I, δ i ^ a * (l + d i) ^ b =
@@ -147,12 +148,14 @@ theorem lemma2_eq3_root_counterexample :
   simp
 
 /-- **Lemma 2, Eq. (4)** (`lem:2`): for `u ∉ {1, 1'}`,
-`R(a, b, u) = Σ_{j=0}^{b} (l(p(u))^j C(b, j) R(a, b - j, p(u)) + Σ_{v ∈ sib(u)} l(v)^j C(b, j) S(a, b - j, v))`. -/
+`R(a, b, u) = Σ_{j=0}^{b} (l(p(u))^j C(b, j) R(a, b - j, p(u))`
+`+ Σ_{v ∈ sib(u)} l(v)^j C(b, j) S(a, b - j, v))`. -/
 theorem lemma2_eq4 (hT : T.IsTree) (δ : V → ℝ) (a : ℤ) (b : ℕ) (u : V) (hu : u ≠ T.root)
     (hpu : T.parent u ≠ T.root) :
     R T δ a b u = ∑ j ∈ range (b + 1),
       (T.len (T.parent u) ^ j * (b.choose j : ℝ) * R T δ a (b - j) (T.parent u) +
-        ∑ v ∈ T.children (T.parent u) \ {u}, T.len v ^ j * (b.choose j : ℝ) * S T δ a (b - j) v) := by
+        ∑ v ∈ T.children (T.parent u) \ {u},
+          T.len v ^ j * (b.choose j : ℝ) * S T δ a (b - j) v) := by
   rw [R, RootedTree.leaves_sdiff_below_eq hT hu hpu,
     Finset.sum_union (RootedTree.disjoint_sdiff_below_siblings T u), Finset.sum_add_distrib,
     Finset.sdiff_singleton_eq_erase]
@@ -194,7 +197,8 @@ theorem lemma2_eq4_base (hT : T.IsRootedAtLeaf) (δ : V → ℝ) (a : ℤ) (u : 
   refine ⟨?_, fun b => ?_⟩ <;> simp [R, hout, hpu, T.dist_self]
 
 /-- **Eq. (4) with the siblings' sum from the parent's row**: for `u ∉ {1, 1'}`,
-`R(a, b, u) = Σ_j l(p(u))^j C(b, j) R(a, b - j, p(u)) + S(a, b, p(u)) - Σ_j l(u)^j C(b, j) S(a, b - j, u)`,
+`R(a, b, u) = Σ_j l(p(u))^j C(b, j) R(a, b - j, p(u)) + S(a, b, p(u))`
+`- Σ_j l(u)^j C(b, j) S(a, b - j, u)`,
 the form in which the program of Theorem 1 computes it, in constant time per node. -/
 theorem lemma2_eq4_parent (hT : T.IsTree) (δ : V → ℝ) (a : ℤ) (b : ℕ) (u : V) (hu : u ≠ T.root)
     (hpu : T.parent u ≠ T.root) :
@@ -320,7 +324,8 @@ of the root, the sums over the siblings in Eq. (4) have `m (m - 1)` terms in all
 theorem sum_card_siblings_star (m : ℕ) :
     ∑ u ∈ univ.filter (fun u => u ≠ (star m).root ∧ (star m).parent u ≠ (star m).root),
         ((star m).children ((star m).parent u) \ {u}).card = m * (m - 1) := by
-  rw [sum_card_siblings, show (star m).root = 0 from rfl, ← Finset.add_sum_erase _ _ (Finset.mem_erase.2 ⟨one_ne_zero_fin m, Finset.mem_univ (1 : Fin (m + 2))⟩)]
+  rw [sum_card_siblings, show (star m).root = 0 from rfl, ← Finset.add_sum_erase _ _
+    (Finset.mem_erase.2 ⟨one_ne_zero_fin m, Finset.mem_univ (1 : Fin (m + 2))⟩)]
   rw [card_star_children_one]
   rw [Finset.sum_eq_zero fun w hw => by
     have hw' := Finset.mem_erase.1 hw

@@ -81,7 +81,8 @@ theorem card_univ_eq (T : RootedTree V) : Fintype.card V = T.leaves.card + (inte
 
 /-- The sum of the numbers of children: the root's, and those of the nodes of `internal`. -/
 theorem sum_card_children_eq (T : RootedTree V) :
-    ∑ w, (T.children w).card = (T.children T.root).card + ∑ w ∈ internal T, (T.children w).card := by
+    ∑ w, (T.children w).card =
+      (T.children T.root).card + ∑ w ∈ internal T, (T.children w).card := by
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ T.root)]
   congr 1
   rw [← Finset.sum_filter_add_sum_filter_not (univ.erase T.root) (fun w => T.IsLeaf w)]

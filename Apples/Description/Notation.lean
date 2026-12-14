@@ -44,10 +44,13 @@ variable {V : Type} [Fintype V] [DecidableEq V] (T : RootedTree V)
 
 /-! ### Ancestors -/
 
+omit [Fintype V] [DecidableEq V] in
 theorem isAncestor_refl (u : V) : T.IsAncestor u u := ⟨0, rfl⟩
 
+omit [Fintype V] [DecidableEq V] in
 theorem isAncestor_parent (u : V) : T.IsAncestor (T.parent u) u := ⟨1, rfl⟩
 
+omit [Fintype V] [DecidableEq V] in
 variable {T} in
 theorem IsAncestor.trans {u v w : V} (hwv : T.IsAncestor w v) (hvu : T.IsAncestor v u) :
     T.IsAncestor w u := by
@@ -55,14 +58,17 @@ theorem IsAncestor.trans {u v w : V} (hwv : T.IsAncestor w v) (hvu : T.IsAncesto
   obtain ⟨n, rfl⟩ := hvu
   exact ⟨m + n, Function.iterate_add_apply _ _ _ _⟩
 
+omit [Fintype V] [DecidableEq V] in
 variable {T} in
 theorem isAncestor_root (hT : T.IsTree) (u : V) : T.IsAncestor T.root u := hT.2 u
 
+omit [Fintype V] [DecidableEq V] in
 variable {T} in
 /-- The root is fixed by every iterate of the parent map. -/
 theorem iterate_parent_root (hT : T.IsTree) (m : ℕ) : T.parent^[m] T.root = T.root :=
   Function.iterate_fixed hT.1 m
 
+omit [Fintype V] [DecidableEq V] in
 variable {T} in
 /-- The only ancestor of the root is the root. -/
 theorem isAncestor_root_iff (hT : T.IsTree) {w : V} : T.IsAncestor w T.root ↔ w = T.root := by
@@ -72,6 +78,7 @@ theorem isAncestor_root_iff (hT : T.IsTree) {w : V} : T.IsAncestor w T.root ↔ 
   · rintro rfl
     exact ⟨0, rfl⟩
 
+omit [Fintype V] in
 variable {T} in
 /-- One step up: `w` is an ancestor of `u` exactly when it is `u`, or `u` is not the root and `w` is
 an ancestor of `p(u)`. -/
@@ -89,6 +96,7 @@ theorem isAncestor_iff (hT : T.IsTree) {w u : V} :
     · exact ⟨0, rfl⟩
     · exact ⟨m + 1, by rw [Function.iterate_succ_apply]⟩
 
+omit [Fintype V] [DecidableEq V] in
 variable {T} in
 /-- A node that returns to itself under some positive iterate of the parent map is the root. -/
 theorem eq_root_of_iterate_eq (hT : T.IsTree) {v : V} {m : ℕ} (hm : 0 < m)
@@ -105,10 +113,12 @@ theorem eq_root_of_iterate_eq (hT : T.IsTree) {v : V} {m : ℕ} (hm : 0 < m)
     iterate_parent_root hT] at this
   exact this.symm
 
+omit [Fintype V] [DecidableEq V] in
 variable {T} in
 theorem parent_ne_self (hT : T.IsTree) {u : V} (hu : u ≠ T.root) : T.parent u ≠ u :=
   fun h => hu (eq_root_of_iterate_eq hT (m := 1) Nat.one_pos h)
 
+omit [Fintype V] [DecidableEq V] in
 variable {T} in
 /-- A node other than the root is not an ancestor of its parent. -/
 theorem not_isAncestor_parent (hT : T.IsTree) {u : V} (hu : u ≠ T.root) :
@@ -117,6 +127,7 @@ theorem not_isAncestor_parent (hT : T.IsTree) {u : V} (hu : u ≠ T.root) :
   exact hu (eq_root_of_iterate_eq hT (m := m + 1) (Nat.succ_pos m)
     (by rw [Function.iterate_succ_apply, hm]))
 
+omit [Fintype V] [DecidableEq V] in
 variable {T} in
 theorem IsAncestor.antisymm (hT : T.IsTree) {u v : V} (huv : T.IsAncestor u v)
     (hvu : T.IsAncestor v u) : u = v := by
@@ -130,6 +141,7 @@ theorem IsAncestor.antisymm (hT : T.IsTree) {u v : V} (huv : T.IsAncestor u v)
     subst hu
     rw [← hb, iterate_parent_root hT]
 
+omit [Fintype V] [DecidableEq V] in
 variable {T} in
 /-- The ancestors of a node form a chain. -/
 theorem isAncestor_total {u v w : V} (hv : T.IsAncestor v u)
@@ -336,7 +348,8 @@ theorem leaves_sdiff_below_eq (hT : T.IsTree) {u : V} (hu : u ≠ T.root)
       exact not_isAncestor_of_children hT hc hu' hcu hic'.2 ((mem_below T).1 hiu).2
 
 theorem disjoint_sdiff_below_siblings (u : V) :
-    Disjoint (T.leaves \ T.below (T.parent u)) (((T.children (T.parent u)).erase u).biUnion T.below) := by
+    Disjoint (T.leaves \ T.below (T.parent u))
+      (((T.children (T.parent u)).erase u).biUnion T.below) := by
   rw [Finset.disjoint_left]
   intro i hi hi'
   simp only [Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_erase] at hi hi'

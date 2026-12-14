@@ -184,11 +184,13 @@ theorem lemma2_time (hT : T.IsPhylogenetic) {ord : List V} (hord : IsPostorder T
   have h2 := Nat.mul_le_mul_left k hN
   constructor <;> nlinarith
 
-/-- The time of `apples`: `N (436 + P) + P - 628` operations, where `P` is the cost of the powers. -/
+/-- The time of `apples`: `N (436 + P) + P - 628` operations, where `P` is the cost of the
+powers. -/
 theorem apples_time (hT : T.IsRootedAtLeaf) {ord : List V} (hord : IsPostorder T ord)
     (δ : V → ℝ) (k : ℕ) :
     (apples T ord δ k).time + 628 =
-      Fintype.card V * (436 + powCost [-(k : ℤ), 1 - k, 2 - k]) + powCost [-(k : ℤ), 1 - k, 2 - k] := by
+      Fintype.card V * (436 + powCost [-(k : ℤ), 1 - k, 2 - k]) +
+        powCost [-(k : ℤ), 1 - k, 2 - k] := by
   simp only [apples, Run.time_bind, Run.time_alloc, Run.time_pure, zero_add, add_zero]
   rw [Run.time_foldlM_of_const _ (fun u => 1 + if u = T.root then 0 else solveCost + 3) ?_,
     prog_sum_ord hord, sPass_time hord, rPass_time hT hord, prog_rowCost_one,

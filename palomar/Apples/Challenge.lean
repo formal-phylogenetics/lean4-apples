@@ -9,7 +9,8 @@ public import Mathlib.Order.SymmDiff
 /-! # APPLES (Balaban, Sarmashghi, Mirarab 2020): the statements of record
 
 Balaban, Sarmashghi, Mirarab, *APPLES: Scalable Distance-Based Phylogenetic Placement with or
-without Alignments*, Systematic Biology 69(3):566–578 (2020), <https://doi.org/10.1093/sysbio/syz063>.
+without Alignments*, Systematic Biology 69(3):566–578 (2020),
+<https://doi.org/10.1093/sysbio/syz063>.
 The proofs of Lemmas 2–5 and Theorem 1 are in the paper's online appendix (Supplementary
 Appendix 1).
 
@@ -365,13 +366,15 @@ theorem lemma2_eq3_leaf (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (a :
   sorry
 
 /-- **Lemma 2, Eq. (4)**: for `u ∉ {1, 1'}`,
-`R(a, b, u) = Σ_{j=0}^{b} (l(p(u))^j C(b, j) R(a, b - j, p(u)) + Σ_{v ∈ sib(u)} l(v)^j C(b, j) S(a, b - j, v))`,
+`R(a, b, u) = Σ_{j=0}^{b} (l(p(u))^j C(b, j) R(a, b - j, p(u))`
+`+ Σ_{v ∈ sib(u)} l(v)^j C(b, j) S(a, b - j, v))`,
 where the siblings of `u` are the children of `p(u)` other than `u`. -/
 theorem lemma2_eq4 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (a : ℤ) (b : ℕ) (u : V)
     (hu : u ≠ T.root) (hpu : T.parent u ≠ T.root) :
     R T δ a b u = ∑ j ∈ range (b + 1),
       (T.len (T.parent u) ^ j * (b.choose j : ℝ) * R T δ a (b - j) (T.parent u) +
-        ∑ v ∈ T.children (T.parent u) \ {u}, T.len v ^ j * (b.choose j : ℝ) * S T δ a (b - j) v) := by
+        ∑ v ∈ T.children (T.parent u) \ {u},
+          T.len v ^ j * (b.choose j : ℝ) * S T δ a (b - j) v) := by
   sorry
 
 /-- **Lemma 2, Eq. (4), the boundary**: at the child `1'` of the root, `R(a, 0, 1') = δ_q1^a` and
@@ -415,8 +418,8 @@ theorem lemma5 (T : RootedTree V) (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i 
 
 /-- **Theorem 1**: the least-squares placement problem is solved in `Θ(n)` time and memory. On a
 phylogenetic tree rooted at its leaf `1`, given in post-order, with `n` leaves, when `k = 0` or all
-distances `δ_qi > 0`, the program `apples` returns a placement `(u, x₁, x₂)` of least error among all
-placements, performs between `n` and `(900 + 6k) n` elementary operations and allocates between
+distances `δ_qi > 0`, the program `apples` returns a placement `(u, x₁, x₂)` of least error among
+all placements, performs between `n` and `(900 + 6k) n` elementary operations and allocates between
 `n` and `36 n` memory cells. -/
 theorem theorem1 (T : RootedTree V) (hT : T.IsPhylogenetic) (ord : List V)
     (hord : IsPostorder T ord) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) :

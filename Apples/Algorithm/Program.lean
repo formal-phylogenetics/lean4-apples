@@ -66,6 +66,7 @@ private theorem prog_good_child {u c : V} {l : List V} (hT : T.IsTree) (h : prog
     exact (List.nodup_cons.1 h.1).1 hul
   · exact hne (List.cons.inj hr).1
 
+omit [Fintype V] [DecidableEq V] in
 /-- The parent of the first node of the list, if it is not the root, is in the rest of the list. -/
 private theorem prog_good_parent {u : V} {l : List V} (hT : T.IsTree) (h : prog_Good T (u :: l))
     (hu : u ≠ T.root) : T.parent u ∈ l := by

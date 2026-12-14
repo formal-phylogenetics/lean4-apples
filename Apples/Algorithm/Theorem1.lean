@@ -38,7 +38,8 @@ namespace Apples
 variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V}
 
 /-- **Theorem 1** (`thm:1`): on a phylogenetic tree with `n` leaves, rooted at its leaf `1` and
-given in post-order, with `k = 0` or all distances `δ_qi > 0`, `apples` returns an optimal placement with
+given in post-order, with `k = 0` or all distances `δ_qi > 0`, `apples` returns an optimal placement
+with
 between `n` and `(900 + 6k) n` operations and between `n` and `36 n` memory cells. -/
 theorem theorem1 (hT : T.IsPhylogenetic) {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
     (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) :

@@ -46,12 +46,14 @@ namespace Apples
 
 variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V}
 
+omit [Fintype V] [DecidableEq V] in
 /-- A weighted sum of affine terms in `s`: `Σ w (c + σ s) = Σ w c + σ s Σ w`. -/
 theorem sum_mul_affine (I : Finset V) (w c : V → ℝ) (σ s : ℝ) :
     ∑ i ∈ I, w i * (c i + σ * s) = ∑ i ∈ I, w i * c i + σ * s * ∑ i ∈ I, w i := by
   rw [Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
 
+omit [Fintype V] [DecidableEq V] in
 /-- A weighted sum of squares of affine terms: `Σ w (c + y)² = Σ w c² + 2 y Σ w c + y² Σ w`. -/
 theorem sum_mul_sq_affine (I : Finset V) (w c : V → ℝ) (y : ℝ) :
     ∑ i ∈ I, w i * (c i + y) ^ 2 =
@@ -147,7 +149,7 @@ polynomial at `μ` is `(4R' - μ)(4S' - μ)`. The appendix's `2R'` and `2S'` are
 theorem det_hessian_sub (δ : V → ℝ) (k : ℕ) (u : V) (μ : ℝ) :
     (hessian T δ k u - μ • 1).det = (4 * R T δ (-k) 0 u - μ) * (4 * S T δ (-k) 0 u - μ) := by
   rw [Matrix.det_fin_two]
-  simp [hessian, Matrix.one_apply]
+  simp [hessian]
   ring
 
 theorem hessian_posSemidef (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤ δ i) (k : ℕ)
@@ -163,7 +165,7 @@ theorem hessian_posSemidef (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤ δ 
     fin_cases i <;> fin_cases j <;> simp [hessian, Matrix.conjTranspose_apply]
   · simp only [star_trivial, dotProduct, Matrix.mulVec, Fin.sum_univ_two, hessian,
       Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.head_fin_const]
+      Matrix.empty_val', Matrix.cons_val_fin_one]
     nlinarith [mul_nonneg hR (sq_nonneg (x 0 + x 1)), mul_nonneg hS (sq_nonneg (x 0 - x 1))]
 
 /-- `Q(P(u, x₁, x₂))` is the quadratic function with the Hessian `2H`:
@@ -191,8 +193,7 @@ theorem Q_eq_quadratic (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) {u : V} (hu : 
     sum_mul_sq_affine, sum_mul_sq_affine]
   simp only [hessian, S_neg_zero_eq, R_neg_zero_eq, dotProduct, Matrix.mulVec, Fin.sum_univ_two,
     Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.head_cons,
-    Matrix.head_fin_const, smul_eq_mul]
+    Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one, smul_eq_mul]
   ring
 
 /-- **Lemma 5** (`lem:5`): `Q(P(u, x₁, x₂))` is a convex function of `(x₁, x₂)`. The proof is the
@@ -200,7 +201,8 @@ paper's: the Hessian `2H` is positive semidefinite (`hessian_posSemidef`), and `
 quadratic function with that Hessian (`Q_eq_quadratic`), hence convex. -/
 theorem lemma5 (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤ δ i) (k : ℕ) {u : V}
     (hu : u ≠ T.root) : ConvexOn ℝ Set.univ fun x : ℝ × ℝ => Q T δ k u x.1 x.2 := by
-  have hconv := ((hessian_posSemidef δ hδ k u).smul (a := (1 / 2 : ℝ)) (by norm_num)).convexOn_quadratic
+  have hconv :=
+    ((hessian_posSemidef δ hδ k u).smul (a := (1 / 2 : ℝ)) (by norm_num)).convexOn_quadratic
     ![-2 * ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - T.len u) -
           2 * ∑ i ∈ T.leaves \ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i),
         2 * ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - T.len u) -
@@ -280,7 +282,8 @@ placements `y` with `Q(y) ≤ Q(0, 0)` is closed, and bounded: at the unconstrai
 `Q(y) - Q(x̂) = R' ((y₁ - x̂₁) + (y₂ - x̂₂))² + S' ((y₁ - x̂₁) - (y₂ - x̂₂))²` with `R', S' > 0`, so
 `(y₁ - x̂₁)² ≤ M = D / R' + D / S'`, where `D = Q(0, 0) - Q(x̂)`. A minimizer of `Q` on the compact
 set `K`, which contains `(0, 0)`, is a minimizer on the feasible set. -/
-theorem exists_isMinOn_box (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
+theorem exists_isMinOn_box (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     {u : V} (hu : u ≠ T.root) (hl : 0 ≤ T.len u) :
     ∃ x ∈ box T u, IsMinOn (fun x : ℝ × ℝ => Q T δ k u x.1 x.2) (box T u) x := by
   have hcont := l5_continuous hT δ k hδ hu
@@ -445,9 +448,11 @@ private theorem l5_solveEdgeBox_eq (k : ℕ) (l : ℝ) (Su Ru : ℤ → ℕ → 
   obtain rfl := funext hv
   rfl
 
-/-- **The optimal boundary points are optimal** (`txt:boundary`): `solveEdgeBox` returns a minimizer of
+/-- **The optimal boundary points are optimal** (`txt:boundary`): `solveEdgeBox` returns a
+minimizer of
 `Q(P(u, ·, ·))` over the feasible placements. -/
-theorem isMinOn_solveEdgeBox (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
+theorem isMinOn_solveEdgeBox (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i)
     {u : V} (hu : u ≠ T.root) (hl : 0 ≤ T.len u) :
     let x := solveEdgeBox k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)
     x ∈ box T u ∧ IsMinOn (fun x : ℝ × ℝ => Q T δ k u x.1 x.2) (box T u) x := by

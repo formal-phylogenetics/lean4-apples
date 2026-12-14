@@ -8,7 +8,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 The captions of Figs. 3 and 4 explain how the exponents of the running times are read off a
 log–log plot. Fig. 3: "`t = n^a ⇒ log t = a log n`" (`fig3:log`). Fig. 4: "`t = n^a + b ⇏ log t =
 a log n + ε` except in approximation if `b ≪ t`" (`fig4:log`): with a constant term `b > 0`,
-`log t` exceeds `a log n` by `log(1 + b / n^a)`, which lies between `0` and `b / n^a`, so it is small
+`log t` exceeds `a log n` by `log(1 + b / n^a)`, which lies between `0` and `b / n^a`, so it is
+small
 only when `b` is small against `n^a`.
 -/
 

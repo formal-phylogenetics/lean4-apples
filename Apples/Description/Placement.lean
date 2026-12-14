@@ -39,22 +39,30 @@ namespace RootedTree
 
 variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V} {u : V} {x₁ x₂ : ℝ}
 
+omit [Fintype V] in
 @[simp] theorem place_root : (T.place u x₁ x₂).root = .node T.root := rfl
 
+omit [Fintype V] in
 @[simp] theorem place_parent_node (v : V) :
     (T.place u x₁ x₂).parent (.node v) = if v = u then .t else .node (T.parent v) := rfl
 
+omit [Fintype V] in
 @[simp] theorem place_parent_t : (T.place u x₁ x₂).parent .t = .node (T.parent u) := rfl
 
+omit [Fintype V] in
 @[simp] theorem place_parent_q : (T.place u x₁ x₂).parent .q = .t := rfl
 
+omit [Fintype V] in
 @[simp] theorem place_len_node (v : V) :
     (T.place u x₁ x₂).len (.node v) = if v = u then T.len u - x₂ else T.len v := rfl
 
+omit [Fintype V] in
 @[simp] theorem place_len_t : (T.place u x₁ x₂).len .t = x₂ := rfl
 
+omit [Fintype V] in
 @[simp] theorem place_len_q : (T.place u x₁ x₂).len .q = x₁ := rfl
 
+omit [Fintype V] in
 /-- The parent of a node of `T` is its ancestor in `P`: one step up, or two through `t`. -/
 theorem place_isAncestor_node_parent (v : V) :
     (T.place u x₁ x₂).IsAncestor (.node (T.parent v)) (.node v) := by
@@ -63,6 +71,7 @@ theorem place_isAncestor_node_parent (v : V) :
     exact ⟨2, by simp [Function.iterate_succ_apply]⟩
   · exact ⟨1, by simp [hv]⟩
 
+omit [Fintype V] in
 /-- The ancestors in `P` of a node of `T` that are nodes of `T` are its ancestors in `T`. -/
 theorem place_isAncestor_node_node {v w : V} :
     (T.place u x₁ x₂).IsAncestor (.node w) (.node v) ↔ T.IsAncestor w v := by
@@ -87,6 +96,7 @@ theorem place_isAncestor_node_node {v w : V} :
       rw [Function.iterate_succ_apply]
       exact (ih (v := T.parent v)).trans (place_isAncestor_node_parent v)
 
+omit [Fintype V] in
 /-- `t` is an ancestor in `P` of the nodes of `T` below `u`, and of no other. -/
 theorem place_isAncestor_t_node {v : V} :
     (T.place u x₁ x₂).IsAncestor .t (.node v) ↔ T.IsAncestor u v := by
@@ -103,6 +113,7 @@ theorem place_isAncestor_t_node {v : V} :
     exact IsAncestor.trans (T := T.place u x₁ x₂) (v := .node u) ⟨1, by simp⟩
       (place_isAncestor_node_node.2 h)
 
+omit [Fintype V] in
 /-- No node has `q` as its parent. -/
 theorem place_parent_ne_q (x : PNode V) : (T.place u x₁ x₂).parent x ≠ .q := by
   cases x with
@@ -110,6 +121,7 @@ theorem place_parent_ne_q (x : PNode V) : (T.place u x₁ x₂).parent x ≠ .q 
   | t => simp
   | q => simp
 
+omit [Fintype V] in
 /-- `q` is an ancestor only of itself. -/
 theorem place_isAncestor_q {x : PNode V} : (T.place u x₁ x₂).IsAncestor .q x ↔ x = .q := by
   constructor
@@ -121,6 +133,7 @@ theorem place_isAncestor_q {x : PNode V} : (T.place u x₁ x₂).IsAncestor .q x
   · rintro rfl
     exact ⟨0, rfl⟩
 
+omit [Fintype V] in
 theorem place_isTree (hT : T.IsTree) (hu : u ≠ T.root) : (T.place u x₁ x₂).IsTree := by
   have hr : (T.place u x₁ x₂).parent (.node T.root) = .node T.root := by
     simp [Ne.symm hu, hT.1]
@@ -132,6 +145,7 @@ theorem place_isTree (hT : T.IsTree) (hu : u ≠ T.root) : (T.place u x₁ x₂)
   | t => exact hpu.trans ⟨1, by simp⟩
   | q => exact hpu.trans ⟨2, by simp [Function.iterate_succ_apply]⟩
 
+omit [Fintype V] in
 /-- The ancestors in `P` of `t`: `t`, and the ancestors of `p(u)`. -/
 theorem place_isAncestor_t (hT : T.IsTree) (hu : u ≠ T.root) {x : PNode V} :
     (T.place u x₁ x₂).IsAncestor x .t ↔
@@ -167,8 +181,7 @@ theorem place_children_node (v : V) :
     split_ifs with hv <;> simp [hv, eq_comm]
   | q =>
     simp only [mem_children, place_root, ne_eq, reduceCtorEq, not_false_eq_true, place_parent_q,
-      true_and, Finset.mem_union, Finset.mem_image, Finset.mem_image, and_false,
-      exists_false, false_or]
+      Finset.mem_union, Finset.mem_image, and_false, exists_false, false_or]
     split_ifs <;> simp
 
 theorem place_isLeaf_node (hu : u ≠ T.root) {v : V} :
@@ -179,7 +192,8 @@ theorem place_isLeaf_node (hu : u ≠ T.root) {v : V} :
   simp only [place_root, PNode.node.injEq]
   by_cases hv : v = T.parent u
   · subst hv
-    simp only [if_true, Finset.union_eq_empty, Finset.singleton_ne_empty, and_false, or_false]
+    simp only [ite_true, Finset.union_eq_empty, (Finset.singleton_nonempty _).ne_empty, and_false,
+      or_false]
     constructor
     · intro h; exact Or.inl h
     · rintro (h | h)
@@ -209,10 +223,10 @@ theorem place_isRootedAtLeaf (hT : T.IsRootedAtLeaf) (hu : u ≠ T.root) :
   · have hum : u ∈ T.children T.root := (mem_children T).2 ⟨hu, hp.symm⟩
     obtain ⟨c, hc⟩ := Finset.card_eq_one.1 hT.2
     have hcu : u = c := by simpa [hc] using hum
-    rw [hc, ← hcu, Finset.erase_singleton, Finset.image_empty, Finset.empty_union, if_pos hp,
+    rw [hc, ← hcu, Finset.erase_singleton, Finset.image_empty, Finset.empty_union, ite_eq_left hp,
       Finset.card_singleton]
   · have hum : u ∉ T.children T.root := fun h => hp ((mem_children T).1 h).2.symm
-    simp only [Finset.erase_eq_of_notMem hum, if_neg hp, Finset.union_empty]
+    simp only [Finset.erase_eq_of_notMem hum, ite_eq_right hp, Finset.union_empty]
     rw [Finset.card_image_of_injective _ (fun _ _ h => by cases h; rfl), hT.2]
 
 /-- The paths to the root in `P`, from a node of `T`. -/
@@ -253,23 +267,25 @@ theorem place_pathToRoot_q (hT : T.IsTree) (hu : u ≠ T.root) :
   | t => simp
   | q => simp
 
+omit [Fintype V] in
 /-- The lengths in `P` of the edges of `T`: those of `T`, but `l(u) - x₂` for the edge above `u`. -/
 theorem sum_place_len_node (S : Finset V) :
     ∑ w ∈ S, (T.place u x₁ x₂).len (.node w) = ∑ w ∈ S, T.len w - if u ∈ S then x₂ else 0 := by
   simp only [place_len_node]
   split_ifs with h
   · rw [← Finset.add_sum_erase _ _ h, ← Finset.add_sum_erase _ _ h]
-    simp only [if_true]
+    simp only [ite_true]
     have : ∑ w ∈ S.erase u, (if w = u then T.len u - x₂ else T.len w) = ∑ w ∈ S.erase u, T.len w :=
-      Finset.sum_congr rfl fun w hw => if_neg (Finset.ne_of_mem_erase hw)
+      Finset.sum_congr rfl fun w hw => ite_eq_right (Finset.ne_of_mem_erase hw)
     rw [this]
     ring
   · rw [sub_zero]
     refine Finset.sum_congr rfl fun w hw => ?_
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro rfl
     exact h hw
 
+omit [Fintype V] in
 /-- A sum over edges of `T`, and possibly `t`, in `P`: the edge `t` adds `x₂` and the edge above
 `u` loses it, so when `t` is there exactly when `u` is, the sum is that over the edges of `T`. -/
 theorem sum_place_len_image (S : Finset V) (c : Prop) [Decidable c] (hc : c ↔ u ∈ S) :
@@ -283,6 +299,7 @@ theorem sum_place_len_image (S : Finset V) (c : Prop) [Decidable c] (hc : c ↔ 
   · simp [h, hc.1 h]
   · simp [h, (not_congr hc).1 h]
 
+omit [Fintype V] in
 theorem image_union_inter (S S' : Finset V) (c c' : Prop) [Decidable c] [Decidable c'] :
     (S.image PNode.node ∪ (if c then {PNode.t} else ∅)) ∩
         (S'.image PNode.node ∪ (if c' then {PNode.t} else ∅)) =
@@ -318,7 +335,7 @@ theorem place_dist_q_node (hT : T.IsTree) (hu : u ≠ T.root) (i : V) :
   have hsq : ∑ x ∈ (T.place u x₁ x₂).pathToRoot .q, (T.place u x₁ x₂).len x =
       x₁ + x₂ + ∑ w ∈ T.pathToRoot (T.parent u), T.len w := by
     rw [place_pathToRoot_q hT hu, Finset.sum_insert (by simp [hq]), Finset.sum_insert ht,
-      Finset.sum_image (fun _ _ _ _ h => by cases h; rfl), sum_place_len_node, if_neg hnu]
+      Finset.sum_image (fun _ _ _ _ h => by cases h; rfl), sum_place_len_node, ite_eq_right hnu]
     simp only [place_len_q, place_len_t, sub_zero]
     ring
   have hsi : ∑ x ∈ (T.place u x₁ x₂).pathToRoot (.node i), (T.place u x₁ x₂).len x =
@@ -333,7 +350,7 @@ theorem place_dist_q_node (hT : T.IsTree) (hu : u ≠ T.root) (i : V) :
         (if T.IsAncestor u i then ({PNode.t} : Finset (PNode V)) else ∅) := by
       split_ifs <;> simp
     rw [hinter, Finset.sum_union hdisj, Finset.sum_image (fun _ _ _ _ h => by cases h; rfl),
-      sum_place_len_node, if_neg (fun h => hnu (Finset.mem_inter.1 h).1)]
+      sum_place_len_node, ite_eq_right (fun h => hnu (Finset.mem_inter.1 h).1)]
     split_ifs <;> simp
   rw [dist_eq, hsq, hsi, hsint, dist_eq]
   split_ifs <;> ring
@@ -341,14 +358,14 @@ theorem place_dist_q_node (hT : T.IsTree) (hu : u ≠ T.root) (i : V) :
 theorem place_dist_of_isAncestor (hT : T.IsTree) (hu : u ≠ T.root) {i : V}
     (hi : T.IsAncestor u i) :
     (T.place u x₁ x₂).dist .q (.node i) = x₁ + (T.len u - x₂) + T.dist u i := by
-  rw [place_dist_q_node hT hu, if_pos hi,
+  rw [place_dist_q_node hT hu, ite_eq_left hi,
     dist_child_add hT ((mem_children T).2 ⟨hu, rfl⟩) hi]
   ring
 
 theorem place_dist_of_not_isAncestor (hT : T.IsTree) (hu : u ≠ T.root) {i : V}
     (hi : ¬ T.IsAncestor u i) :
     (T.place u x₁ x₂).dist .q (.node i) = x₁ + x₂ + T.dist (T.parent u) i := by
-  rw [place_dist_q_node hT hu, if_neg hi]
+  rw [place_dist_q_node hT hu, ite_eq_right hi]
   ring
 
 /-- **Eq. (S1)'s distances**: in `P(u, x₁, x₂)`, the distance from `q` to a leaf `i` of `T` is
@@ -378,7 +395,7 @@ theorem place_length (hu : u ≠ T.root) :
     cases x <;> simp
   rw [length, length, place_root, herase, Finset.sum_insert (by simp), Finset.sum_insert (by simp),
     Finset.sum_image (fun _ _ _ _ h => by cases h; rfl), sum_place_len_node,
-    if_pos (Finset.mem_erase.2 ⟨hu, Finset.mem_univ u⟩)]
+    ite_eq_left (Finset.mem_erase.2 ⟨hu, Finset.mem_univ u⟩)]
   simp only [place_len_q, place_len_t]
   ring
 

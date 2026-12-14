@@ -37,7 +37,8 @@ namespace Apples
 variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V}
 
 /-- **Eq. (S1)** (`eq:S1`):
-`Q(P) = Σ_{i ∈ g(u)} δ_qi^{-k} (δ_qi - d_ui - x₁ + x₂ - l(u))² + Σ_{i ∉ g(u)} δ_qi^{-k} (δ_qi - d_{p(u)i} - x₁ - x₂)²`. -/
+`Q(P) = Σ_{i ∈ g(u)} δ_qi^{-k} (δ_qi - d_ui - x₁ + x₂ - l(u))²`
+`+ Σ_{i ∉ g(u)} δ_qi^{-k} (δ_qi - d_{p(u)i} - x₁ - x₂)²`. -/
 theorem Q_eq_S1 (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) {u : V} (hu : u ≠ T.root) (x₁ x₂ : ℝ) :
     Q T δ k u x₁ x₂ =
       ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - x₁ + x₂ - T.len u) ^ 2 +
@@ -47,11 +48,11 @@ theorem Q_eq_S1 (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) {u : V} (hu : u ≠ T
   rw [Q, ← Finset.sum_sdiff hsub, add_comm]
   congr 1
   · refine Finset.sum_congr rfl fun i hi => ?_
-    rw [RootedTree.place_dist hT hu (hsub hi), if_pos hi]
+    rw [RootedTree.place_dist hT hu (hsub hi), ite_eq_left hi]
     ring
   · refine Finset.sum_congr rfl fun i hi => ?_
     have hi' := Finset.mem_sdiff.1 hi
-    rw [RootedTree.place_dist hT hu hi'.1, if_neg hi'.2]
+    rw [RootedTree.place_dist hT hu hi'.1, ite_eq_right hi'.2]
     ring
 
 /-- With `k = 0` or `d > 0`, `d^{1-k} = d^{-k} d`. -/
@@ -80,6 +81,7 @@ theorem weight_of {δ : V → ℝ} {k : ℕ} (hδ : k = 0 ∨ ∀ i ∈ T.leaves
     (hi : i ∈ T.leaves) : k = 0 ∨ 0 < δ i :=
   hδ.imp_right fun h => h i hi
 
+omit [Fintype V] in
 /-- The expansion of a weighted sum of squares `Σ δ^{-k} (δ - d - A)²` into the sums of the powers
 of `δ` and `d` that `S` and `R` are made of. -/
 theorem sum_weighted_sq (I : Finset V) (δ d : V → ℝ) (k : ℕ) (hδ : ∀ i ∈ I, k = 0 ∨ 0 < δ i)
@@ -163,7 +165,8 @@ theorem twoLeaves_children_one : twoLeaves.children 1 = ∅ := by
   fin_cases v <;> simp [RootedTree.mem_children, twoLeaves]
 
 theorem twoLeaves_isPhylogenetic : twoLeaves.IsPhylogenetic := by
-  refine ⟨⟨twoLeaves_isTree, by show (twoLeaves.children 0).card = 1; rw [twoLeaves_children_zero]; rfl⟩,
+  refine ⟨⟨twoLeaves_isTree,
+    by show (twoLeaves.children 0).card = 1; rw [twoLeaves_children_zero]; rfl⟩,
     fun u hu hc => ?_⟩
   fin_cases u
   · exact absurd rfl hu
