@@ -48,6 +48,18 @@ theorem theorem1 (hT : T.IsPhylogenetic) {ord : List V} (hord : IsPostorder T or
       (apples T ord δ k).time ≤ (900 + 6 * k) * T.leaves.card ∧
       T.leaves.card ≤ (apples T ord δ k).space ∧
       (apples T ord δ k).space ≤ 36 * T.leaves.card := by
-  sorry
+  obtain ⟨u, x₁, x₂, hval, hu, hopt⟩ := apples_val hT.1 hord δ k hδ
+  have ht := apples_time hT.1 hord δ k
+  have hs := apples_space (T := T) δ k ord
+  have hP := powCost_le k
+  have hN := RootedTree.card_add_two_le hT
+  have hn : T.leaves.card ≤ Fintype.card V := Finset.card_le_univ _
+  have h1 := Nat.mul_le_mul_left (Fintype.card V) hP
+  have h2 := Nat.mul_le_mul_left k hN
+  refine ⟨u, x₁, x₂, hval, hu, hopt, ?_, ?_, ?_, ?_⟩
+  · nlinarith
+  · nlinarith
+  · omega
+  · omega
 
 end Apples
