@@ -2,6 +2,7 @@ module
 
 public import Apples.Algorithm.Lemma2
 public import Apples.Algorithm.Lemma4
+public import Apples.Algorithm.RunLemmas
 
 /-! # The program of Theorem 1: what it computes
 
@@ -31,11 +32,6 @@ open scoped Classical
 namespace Apples
 
 variable {V : Type} [Fintype V] [DecidableEq V] {T : RootedTree V}
-
-/-- The run of a fold over a list in the cost semantics returns the fold of the results. -/
-theorem val_foldlM {α β : Type} (f : β → α → Run β) (l : List α) (b : β) :
-    (l.foldlM f b).val = l.foldl (fun b a => (f b a).val) b := by
-  sorry
 
 /-- **The post-order traversal** computes the row `S(·, ·, u)` of every node `u` other than the
 root. -/
