@@ -29,15 +29,22 @@ def jcDist (h : ℝ) : ℝ := -(3 / 4) * Real.log (1 - 4 / 3 * h)
 
 /-- The correction inverts the proportion of differing sites. -/
 theorem jcDist_jcP (d : ℝ) : jcDist (jcP d) = d := by
-  sorry
+  have h : 1 - 4 / 3 * jcP d = Real.exp (-(4 / 3) * d) := by unfold jcP; ring
+  rw [jcDist, h, Real.log_exp]
+  ring
 
 theorem jcP_jcDist {h : ℝ} (hh : h < 3 / 4) : jcP (jcDist h) = h := by
-  sorry
+  have hpos : 0 < 1 - 4 / 3 * h := by linarith
+  have h' : -(4 / 3) * jcDist h = Real.log (1 - 4 / 3 * h) := by unfold jcDist; ring
+  rw [jcP, h', Real.exp_log hpos]
+  ring
 
 /-- **The printed correction has the wrong sign** (`txt:jc69`): `¾ ln(1 - 4h/3) < 0` for
 `0 < h < ¾`, and it is `-jcDist h`. -/
 theorem printed_jc_neg {h : ℝ} (h0 : 0 < h) (hh : h < 3 / 4) :
     3 / 4 * Real.log (1 - 4 / 3 * h) < 0 ∧ 3 / 4 * Real.log (1 - 4 / 3 * h) = -jcDist h := by
-  sorry
+  refine ⟨?_, by unfold jcDist; ring⟩
+  have hlog := Real.log_neg (by linarith : 0 < 1 - 4 / 3 * h) (by linarith : 1 - 4 / 3 * h < 1)
+  linarith
 
 end Apples
