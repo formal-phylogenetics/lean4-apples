@@ -106,7 +106,7 @@ except a step of Theorem 1's proof:
 - The running time and memory are those of a program in a unit-cost semantics, which is CSLib's
   time monad; the cost of each step is declared in the program, and checked by reading it.
 - No person has reviewed the proofs. Independent agents reviewed the statements, the proofs, the
-  findings and the account of the literature (`docs/Apples/CREDITS.md`).
+  findings and the account of the literature ([`docs/Apples/CREDITS.md`](docs/Apples/CREDITS.md)).
 
 ## Dependencies
 
@@ -180,6 +180,14 @@ the search.
 See [Section 11 of the report](docs/Apples/REPORT.md#11-whats-next).
 
 ## Credits
+
+- Author and maintainer: The-Anh Vu-Le, who asked for the formalization.
+- Written by Claude Opus 5.5 in Claude Code, with sub-agents of the same model, following the skill
+  [formalize-math-paper](https://github.com/vltanh/formalize-math-paper) (version 4.8.1), on
+  2026-12-13: 2.5 hours to the complete report.
+- No person has reviewed the proofs; independent agents checked the statements, the proofs, the
+  findings and the literature.
+- [`docs/Apples/CREDITS.md`](docs/Apples/CREDITS.md) has the procedure and the figures.
 
 ## License
 

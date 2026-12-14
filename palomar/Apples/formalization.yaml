@@ -23,13 +23,15 @@ project:
     Jukes-Cantor correction and the fits of Figs. 3 and 4.
 
 
-    The audit records two statements that are false as printed and are proved in corrected form:
-    Eq. (3) of Lemma 2 at the root for b = 0, and the quadratic coefficients of Eq. (S2) of Lemma 3,
-    a misprint. Three claims inside the appendix's proofs do not hold as written: the Hessian's
-    eigenvalues are off by a factor 2, a system's solvability "iff" fails for k = 0, and the rule
-    for a zero distance is not optimal for k = 0. The constant time per node of the pre-order
-    traversal holds only on trees of bounded degree; the formalization computes the sum over the
-    siblings from the parent's row instead, so that Theorem 1 holds on every phylogenetic tree.
+    Statements false as printed are proved in corrected form: Eq. (3) of Lemma 2 at the root for
+    b = 0, the quadratic coefficients of Eq. (S2) of Lemma 3 (a misprint), the eigenvalues of the
+    Hessian in the proof of Lemma 5 (off by a factor 2) and the Jukes-Cantor correction (its sign).
+    The "if" of "no solution iff some distance <= 0" fails, and the rule for a zero distance is not
+    optimal for k = 0. The proof of Theorem 1 takes the optimum on an edge from Lemma 4, a necessary
+    condition; the formalization adds the converse from Lemmas 4 and 5. The constant time per node
+    of the pre-order traversal holds only on trees of bounded degree; the formalization computes
+    the sum over the siblings from the parent's row instead, so that Theorem 1 holds on every
+    phylogenetic tree.
 
 
     No result of the literature is assumed. No person has reviewed the proofs.
@@ -70,19 +72,21 @@ status:
     Eq. (4), their boundary conditions, and the two traversals in Theta(n) time), Lemma 3 (Eqs. (S1)
     and (S2), corrected, and the error of a placement in constant time), Lemma 4 (the normal
     equations, det H = 4R'S' > 0, and a unique solution exactly when H has full rank), Lemma 5
-    (convexity, by the Hessian, with its eigenvalues), the imposition of the constraints on the
+    (convexity, by the Hessian, with its eigenvalues corrected), that the solution of the normal
+    equations is the optimum on an edge (by Lemmas 4 and 5), the imposition of the constraints on the
     branch lengths by optimal boundary points, that the placement tree induces the backbone in
     topology and lengths, the number of placements (2n - 3 on binary trees, at most 2n - 3 on
     phylogenetic trees), the naive algorithm in Theta(n^2), the minimum evolution criterion as the
     least pendant length, the hybrid selection in O(n log log n) comparisons, the nonnegativity of
     the delta error and a de novo placement with a positive one, the Jukes-Cantor correction, and
     the fits of Figs. 3 and 4. Refutes, with counterexamples in Lean, Eq. (3) at the root for b = 0,
-    the printed Eq. (S2), the "if" of "no solution iff some distance <= 0", and the optimality of
-    the zero-distance rule for k = 0; shows that Eq. (4)'s sibling sums total m(m - 1) terms on a
+    the printed Eq. (S2), the printed Jukes-Cantor correction, the "if" of "no solution iff some
+    distance <= 0" (for k = 0, and for k = 1 with a negative distance), and the optimality of the
+    zero-distance rule for k = 0; shows that Eq. (4)'s sibling sums total m(m - 1) terms on a
     star and that Theorem 1's bound needs a tree without nodes of degree two. Not formalized: the
-    experiments, and the citations that give context (the NP-completeness of least-squares fitting,
-    the statistical consistency of corrected distances, the statements about Desper and Gascuel's
-    method).
+    experiments, and the claims that the paper takes from other works, which none of its proofs
+    uses (the NP-completeness of least-squares fitting, the statistical consistency of corrected
+    distances, the statements about Desper and Gascuel's method and about other software).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -92,14 +96,25 @@ automation:
     - method: "agent"
       models: ["claude-opus-5-5"]
       framework: "Claude Code"
-      tool_setup: "TO FILL"
+      tool_setup: >-
+        Claude Code 2.1.346 (VS Code extension) with sub-agents of the same model, following the
+        skill formalize-math-paper 4.8.1 (https://github.com/vltanh/formalize-math-paper) under the
+        conventions of the lean4-phylogenetics collection; Lean and Lake, the project's axiom audit
+        and route check, and Comparator in a bubblewrap sandbox.
       cost:
-        wall_time: "TO FILL"
+        wall_time: "2.53 h to the complete audit report (2026-12-13, 19:18 to 21:50 PST), with 4.6 h of sub-agent work"
         spend_usd: "not tracked"
         hardware: "local machine"
-      prompting_notes: "TO FILL"
+      prompting_notes: >-
+        One request from the maintainer to formalize the paper with the skill; the maintainer
+        provided the online appendix, which could not be downloaded. No guidance on the
+        mathematics.
   spend_usd: "not tracked"
-  notes: "TO FILL"
+  notes: >-
+    From the session transcripts, to the commit that completes the report: one session, 14
+    sub-agents (at most 6 at once); 423 tool calls in the main session and 969 in sub-agents;
+    tokens: output 0.68M and 1.32M, input 1.24M and 4.20M, cache reads 203M and 174M (main session
+    and sub-agents); 1,319 model calls. docs/Apples/CREDITS.md says what each agent did.
 
 fidelity:
   divergences: >-
@@ -109,8 +124,11 @@ fidelity:
     delta^-k are assumed defined (k = 0, or every distance positive); Theta(n) is read as explicit
     bounds for a program in a unit-cost semantics, with the tree given in post-order; the hybrid's
     Theta(n log log n) is read as a bound from above on the comparisons of a selection. Corrected
-    statements: Eq. (3) at the root for b = 0 (false as printed), and Eq. (S2) (a misprint). One
-    departure from the paper's proofs: in Theorem 1, the pre-order traversal of Lemma 2 takes the
+    statements: Eq. (3) at the root for b = 0 (false as printed), Eq. (S2) (a misprint), the
+    Hessian's eigenvalues in the proof of Lemma 5 and the Jukes-Cantor correction. A gap repaired
+    along the paper's lines: Theorem 1's proof cites Lemma 4 alone, and the converse, that the
+    solution of Eq. (5) is a minimizer, is taken from Lemmas 4 and 5. The departure from the
+    paper's proofs: in Theorem 1, the pre-order traversal of Lemma 2 takes the
     sum over the siblings in Eq. (4) as the parent's row of S less the node's own term, because the
     paper's sum is not constant time per node on trees of unbounded degree.
 
