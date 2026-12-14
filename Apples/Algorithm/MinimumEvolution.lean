@@ -29,7 +29,7 @@ theorem isMinOn_length_iff (hT : T.IsTree) (x₁ x₂ : V → ℝ) {u : V} (hu :
       IsMinOn x₁ {v | v ≠ T.root} u := by
   have hlen : ∀ v ∈ {v : V | v ≠ T.root},
       (T.place v (x₁ v) (x₂ v)).length = T.length + x₁ v :=
-    fun v hv => RootedTree.place_length hT hv
+    fun v hv => RootedTree.place_length hv
   simp only [isMinOn_iff]
   constructor
   · intro h v hv

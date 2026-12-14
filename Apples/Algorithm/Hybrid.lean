@@ -42,7 +42,7 @@ variable {α : Type} [LinearOrder α]
 /-- The `m` smallest of `acc` and `xs`, given `acc` sorted: the next block of `m` elements of `xs`
 is sorted and merged with `acc`, and the first `m` are kept. -/
 def smallestAux (m : ℕ) (hm : 0 < m) (acc : List α) (xs : List α) : TimeM ℕ (List α) :=
-  if h : xs = [] then pure acc
+  if _h_nil : xs = [] then pure acc
   else do
     let block ← mergeSort (xs.take m)
     let merged ← merge acc block
@@ -50,7 +50,7 @@ def smallestAux (m : ℕ) (hm : 0 < m) (acc : List α) (xs : List α) : TimeM �
 termination_by xs.length
 decreasing_by
   simp only [List.length_drop]
-  have : 0 < xs.length := List.length_pos_of_ne_nil h
+  have : 0 < xs.length := List.length_pos_of_ne_nil _h_nil
   omega
 
 /-- The `m` smallest elements of `xs`, in increasing order, by blocks of `m`. -/

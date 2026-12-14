@@ -93,7 +93,7 @@ private theorem prog_rowCost_R (k : ℕ) :
 
 /-! ### The costs -/
 
-theorem sPass_time (hT : T.IsTree) {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
+theorem sPass_time {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
     (as : List ℤ) (B : ℕ) :
     (sPass T δ as B ord).time =
       Fintype.card V * (2 + rowCost as B (fun _ => 1) + powCost as) + Fintype.card V +
@@ -125,7 +125,7 @@ theorem sPass_space (δ : V → ℝ) (as : List ℤ) (B : ℕ) (ord : List V) :
 theorem le_sPass_time (hT : T.IsTree) {ord : List V} (hord : IsPostorder T ord) (δ : V → ℝ)
     (as : List ℤ) (B : ℕ) :
     (Fintype.card V - 1) * as.length * (B + 1) ^ 2 ≤ (sPass T δ as B ord).time := by
-  rw [sPass_time hT hord]
+  rw [sPass_time hord]
   have h : as.length * (B + 1) ^ 2 ≤ 2 + rowCost as B fun b => transferCost b + 3 :=
     (Nat.mul_le_mul_left _ (prog_sq_le_sum B)).trans (Nat.le_add_left _ _)
   rw [mul_assoc]
@@ -170,7 +170,7 @@ theorem lemma2_time (hT : T.IsPhylogenetic) {ord : List V} (hord : IsPostorder T
       (sPass T δ as 2 ord).time + (rPass T δ as 2 ord (sPass T δ as 2 ord).val).time ≤
         (720 + 6 * k) * T.leaves.card := by
   dsimp only
-  rw [sPass_time hT.1.1 hord, rPass_time hT.1 hord, prog_rowCost_one, prog_rowCost_S,
+  rw [sPass_time hord, rPass_time hT.1 hord, prog_rowCost_one, prog_rowCost_S,
     prog_rowCost_R]
   have hN := RootedTree.card_add_two_le hT
   have hn : T.leaves.card ≤ Fintype.card V := Finset.card_le_univ _
@@ -191,7 +191,7 @@ theorem apples_time (hT : T.IsRootedAtLeaf) {ord : List V} (hord : IsPostorder T
       Fintype.card V * (436 + powCost [-(k : ℤ), 1 - k, 2 - k]) + powCost [-(k : ℤ), 1 - k, 2 - k] := by
   simp only [apples, Run.time_bind, Run.time_alloc, Run.time_pure, zero_add, add_zero]
   rw [Run.time_foldlM_of_const _ (fun u => 1 + if u = T.root then 0 else solveCost + 3) ?_,
-    prog_sum_ord hord, sPass_time hT.1 hord, rPass_time hT hord, prog_rowCost_one,
+    prog_sum_ord hord, sPass_time hord, rPass_time hT hord, prog_rowCost_one,
     prog_rowCost_S, prog_rowCost_R]
   · simp only [Finset.sum_add_distrib, prog_sum_ite_root, Finset.sum_const, Finset.card_univ,
       smul_eq_mul, mul_one, solveCost]

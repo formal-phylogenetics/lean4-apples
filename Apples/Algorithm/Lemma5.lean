@@ -150,7 +150,7 @@ theorem det_hessian_sub (δ : V → ℝ) (k : ℕ) (u : V) (μ : ℝ) :
   simp [hessian, Matrix.one_apply]
   ring
 
-theorem hessian_posSemidef (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤ δ i) (k : ℕ)
+theorem hessian_posSemidef (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤ δ i) (k : ℕ)
     (u : V) : (hessian T δ k u).PosSemidef := by
   have hS : 0 ≤ S T δ (-k) 0 u := by
     rw [S_neg_zero_eq]
@@ -200,7 +200,7 @@ paper's: the Hessian `2H` is positive semidefinite (`hessian_posSemidef`), and `
 quadratic function with that Hessian (`Q_eq_quadratic`), hence convex. -/
 theorem lemma5 (hT : T.IsTree) (δ : V → ℝ) (hδ : ∀ i ∈ T.leaves, 0 ≤ δ i) (k : ℕ) {u : V}
     (hu : u ≠ T.root) : ConvexOn ℝ Set.univ fun x : ℝ × ℝ => Q T δ k u x.1 x.2 := by
-  have hconv := ((hessian_posSemidef hT δ hδ k u).smul (a := (1 / 2 : ℝ)) (by norm_num)).convexOn_quadratic
+  have hconv := ((hessian_posSemidef δ hδ k u).smul (a := (1 / 2 : ℝ)) (by norm_num)).convexOn_quadratic
     ![-2 * ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - T.len u) -
           2 * ∑ i ∈ T.leaves \ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i),
         2 * ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - T.len u) -

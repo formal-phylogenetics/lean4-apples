@@ -330,7 +330,7 @@ theorem dist_parent (T : RootedTree V) (hT : T.IsTree) (u : V) (hu : u ≠ T.roo
 
 /-- Distances add along a path towards the root: if `v` is on the path from `u` to the root, and
 `w` on the path from `v` to the root, then `d_uw = d_uv + d_vw`. -/
-theorem dist_add_of_isAncestor (T : RootedTree V) (hT : T.IsTree) {u v w : V}
+theorem dist_add_of_isAncestor (T : RootedTree V) {u v w : V}
     (hvu : T.IsAncestor v u) (hwv : T.IsAncestor w v) :
     T.dist u w = T.dist u v + T.dist v w := by
   sorry
