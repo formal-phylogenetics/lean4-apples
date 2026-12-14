@@ -125,6 +125,8 @@ Each is pinned by commit in [`lakefile.toml`](lakefile.toml).
 Solution, [`palomar/Apples/comparator.json`](palomar/Apples/comparator.json), which names them and the theorems, and
 [`palomar/Apples/formalization.yaml`](palomar/Apples/formalization.yaml), the entry's metadata. CI checks that the Challenge's copy of the
 definitions is the block of [`Apples/Defs.lean`](Apples/Defs.lean) (`python3 scripts/sync_challenge_defs.py --check`).
+The workflow [`palomar_preflight_apples.yml`](.github/workflows/palomar_preflight_apples.yml) runs
+Palomar's preflight on demand.
 
 ## Building
 
