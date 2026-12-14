@@ -1,0 +1,47 @@
+name = "Apples"
+version = "0.1.0"
+keywords = ["math", "phylogenetics"]
+description = "A Lean 4 formalization of Balaban, Sarmashghi, Mirarab 2020, APPLES: Scalable Distance-Based Phylogenetic Placement with or without Alignments"
+defaultTargets = ["Apples", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+# The root of the collection: the shared library of phylogenetics.
+[[require]]
+name = "Phylogenetics"
+git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+rev = "3fcabfd7d191990dda268b0b3968d945b65eb59a"
+
+# The hub of this paper: Phylogenetic placement.
+[[require]]
+name = "PhyloPlacement"
+git = "https://github.com/formal-phylogenetics/lean4-phylo-placement"
+rev = "6728e38402c2051fd59b8d3f3f20ad9739a6c2d5"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+# Every module of the project is in Apples/, but its Challenge and its Solution, which are in
+# palomar/ (lean4-phylogenetics, docs/CONVENTIONS.md, Sections 2 and 3). Lake fails on a glob whose
+# directory, or a root whose file, does not exist.
+
+# The paper's library, in the namespace Apples: general mathematics in Apples/Basic/, the
+# results the paper cites in Apples/External/, the definitions of the Challenge in
+# Apples/Defs.lean, and the paper's sections.
+[[lean_lib]]
+name = "Apples"
+globs = ["Apples.+"]
+
+# The paper's Challenge and Solution, the modules Apples.Challenge and Apples.Solution of
+# the source directory palomar/ (Comparator: palomar/Apples/comparator.json). Declared last:
+# Lake gives a module to the last library whose patterns match it, and the glob above matches
+# these names when the paper's name is the root.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["Apples.Challenge", "Apples.Solution"]
