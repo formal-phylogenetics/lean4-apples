@@ -57,5 +57,6 @@ that completes [`REPORT.md`](REPORT.md), 21:50:08 PST:
 - model calls: 1,319 to `claude-opus-5-5` (410 by the main session, 909 by sub-agents).
 
 The figures come from the session's transcripts (`session_stats.py` of the skill). They leave out
-the work after the report was complete (these credits, the Palomar metadata and checks) and the
-maintainer's time.
+the work after the report was complete (these credits, the Palomar metadata and checks, and the
+results on the robustness of insertion that the check of the open directions found, added to
+Sections 10 and 11) and the maintainer's time.

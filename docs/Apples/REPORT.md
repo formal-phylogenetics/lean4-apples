@@ -402,6 +402,14 @@ only in its abstract; every other work below was read in the parts that concern 
   distance-based placement on a given backbone existed before the paper wrote that "no existing
   tool can perform distance-based placement of a query sequence on a given backbone" (p. 567). The
   paper does not cite it.
+- **Robustness of insertion.** Shigezumi proves that the greedy balanced minimum evolution
+  algorithm of Desper and Gascuel, which inserts the taxa one at a time, has the optimal robustness
+  of neighbor joining (Atteson's radius of half the shortest edge) and that the greedy OLS version
+  does not ([RIMS Kôkyûroku 1489:98–101, 2006](https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/1489-15.pdf)).
+  Pardi, Guillemot and Gascuel study the robustness of minimum evolution methods, greedy insertion
+  included, whose step inserts one taxon into the correct tree with errors on every distance
+  ([Bull. Math. Biol. 72:1820–1839, 2010](https://doi.org/10.1007/s11538-010-9510-y)). The paper
+  does not cite them.
 - **Likelihood placement.** pplacer precomputes what each placement needs by two traversals of the
   tree, in time and memory "essentially linear" in the number of reference taxa
   ([BMC Bioinformatics 11:538, 2010](https://doi.org/10.1186/1471-2105-11-538)), the pattern of
@@ -490,8 +498,10 @@ squares on trees.
 - **Accuracy under noisy distances.** With exact tree distances the least-squares placement has
   error `0` at the true placement, which is then optimal; how far the distances may be from tree
   distances before the optimal edge changes, as a function of the shortest edge and of the weights
-  `δ^{−k}`, is not studied in the paper, nor in the later work found (the analogue of the safety
-  radius of distance methods of tree reconstruction, Atteson 1999).
+  `δ^{−k}`, is not studied in the paper. The robustness of the insertion step of greedy minimum
+  evolution is known, with errors on every distance (Shigezumi 2006; Pardi, Guillemot and Gascuel
+  2010; Section 10); for the paper's criteria, with an exact backbone and errors on the query's
+  distances only, nothing was found.
 - **Consistency from sequences.** For distances corrected under a model (the paper's JC69, E2), the
   sequence length that makes the least-squares placement correct with high probability. Such
   lengths are known for distance methods that reconstruct a tree from short distances (Roch,
