@@ -7,7 +7,9 @@ public import Apples.Algorithm.Cost
 The paper's Theorem 1 (`thm:1`): "The LSPP problem can be solved with `Θ(n)` running time and
 memory." Its proof (appendix, lines 807–815) computes all `S(a, b, u)` and `R(a, b, u)` by two
 traversals (Lemma 2), optimizes `Q(P(u, x₁, x₂))` on each edge in constant time (Lemma 4),
-computes the error of that optimum in constant time (Lemma 3), and keeps the best. The program
+computes the error of that optimum in constant time (Lemma 3), and keeps the best. That the
+solution of Eq. (5) is the optimum, and not only a candidate for it, follows from Lemmas 4 and 5
+(`isMinOn_solveEdge`); the proof cites Lemma 4 alone. The program
 `apples` of `Apples.Defs` does that; `apples_val` shows that it solves LSPP, and `apples_time`,
 `apples_space` give its costs.
 
@@ -16,7 +18,7 @@ time, which is what the conclusion, linear time in all, needs.
 
 The weights `δ_qi^{-k}` are those of the paper: either `k = 0`, and all weights are `1`, or every
 distance is positive; for `k ≥ 1` a weight is not defined at `δ_qi = 0`. The proof handles a zero
-distance by placing `q` at the leaf `i` ("we make `q` sister to `i`", line 815;
+distance by placing `q` at the leaf `i` ("we make `q` sister to `i`", lines 814–815;
 `RootedTree.place_dist_self_leaf`). For `k = 0`, where a zero distance is allowed, that placement
 need not be optimal (`zero_rule_counterexample`), and the program does not use it: Eq. (5) has
 one solution whatever the distances (`det_pos_of_k_eq_zero`). The tree is phylogenetic, with no

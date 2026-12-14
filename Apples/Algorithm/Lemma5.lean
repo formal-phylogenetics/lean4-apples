@@ -31,6 +31,7 @@ the proof uses, is the same. The proof ends "`P(u, x₁, x₂)` is a convex func
 * `hessian`, `det_hessian_sub`: the Hessian matrix, with eigenvalues `4R'` and `4S'`.
 * `hessian_posSemidef`: it is positive semidefinite when every `δ_qi ≥ 0`.
 * `lemma5`: convexity.
+* `isMinOn_solveEdge`: with Lemma 4, the solution of Eq. (5) is the minimizer.
 * `solveEdge_counterexample`: the solution of Eq. (5) can have `x₁ < 0`.
 * `box`, `exists_isMinOn_box`, `mem_boundary_of_isMinOn_box`: the minimum over the feasible set
   exists, and lies on its boundary when the unconstrained minimizer is outside.
@@ -264,6 +265,42 @@ private theorem l5_convexOn (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
   · exact l5_convexOn_of_nonneg hT δ 0 hu (R_neg_zero_pos hT δ 0 (Or.inl rfl) hu).le
       (S_neg_zero_pos hT δ 0 (Or.inl rfl) u).le
   · exact lemma5 hT δ (fun i hi => (hpos i hi).le) k hu
+
+/-- **The point of `solveEdge` minimizes** `Q(P(u, x₁, x₂))`, and its third component is the
+minimum, by Eq. (S2). The proof of Theorem 1 takes the optimum on an edge from Lemma 4, which says
+that a minimizer solves Eq. (5); that the solution of Eq. (5) is a minimizer is the step it leaves
+out, and it follows from the paper's Lemmas 4 and 5. The point of `solveEdge` solves Eq. (5)
+(`normal_iff`), where the derivative of `Q` along every line vanishes (Lemma 4's computation,
+`hasDerivAt_Q_line_of_normal`), and `Q` is convex (Lemma 5): on the line through the point and
+any `y`, the slope from the point to `y` is at least the derivative there, `0`. -/
+theorem isMinOn_solveEdge (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V} (hu : u ≠ T.root) :
+    let e := solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)
+    e.2.2 = Q T δ k u e.1 e.2.1 ∧ ∀ y₁ y₂ : ℝ, Q T δ k u e.1 e.2.1 ≤ Q T δ k u y₁ y₂ := by
+  intro e
+  refine ⟨?_, fun y₁ y₂ => ?_⟩
+  · rw [lemma3 hT δ k hδ hu]
+    simp only [e, solveEdge]
+    rw [show -(k : ℤ) + 1 = 1 - k by ring, show -(k : ℤ) + 2 = 2 - k by ring]
+  · obtain ⟨h₁, h₂⟩ := (normal_iff hT δ k hδ hu e.1 e.2.1).2 ⟨rfl, rfl⟩
+    have hd := hasDerivAt_Q_line_of_normal hT δ k hδ hu h₁ h₂ (y₁ - e.1) (y₂ - e.2.1)
+    have hconv := (l5_convexOn hT δ k hδ hu).comp_affineMap
+      (AffineMap.lineMap ((e.1, e.2.1) : ℝ × ℝ) (y₁, y₂))
+    rw [Set.preimage_univ] at hconv
+    have hg : ((fun x : ℝ × ℝ => Q T δ k u x.1 x.2) ∘
+        AffineMap.lineMap ((e.1, e.2.1) : ℝ × ℝ) (y₁, y₂)) =
+        fun t => Q T δ k u (e.1 + t * (y₁ - e.1)) (e.2.1 + t * (y₂ - e.2.1)) := by
+      funext t
+      simp only [Function.comp_apply, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add,
+        Prod.smul_mk, Prod.mk_sub_mk, Prod.mk_add_mk, smul_eq_mul]
+      congr 1 <;> ring
+    rw [hg] at hconv
+    have h := hconv.le_slope_of_hasDerivAt (Set.mem_univ 0) (Set.mem_univ 1) zero_lt_one hd
+    rw [slope_def_field] at h
+    have h1 : e.1 + 1 * (y₁ - e.1) = y₁ := by ring
+    have h2 : e.2.1 + 1 * (y₂ - e.2.1) = y₂ := by ring
+    simp only [h1, h2, zero_mul, add_zero, sub_zero, div_one] at h
+    linarith
 
 /-- **The solution of Eq. (5) need not satisfy the constraints** (`txt:nonneg`): on the tree with
 two leaves, with `δ = 1/4` and `k = 0`, the optimal placement on the edge above the leaf `1` has

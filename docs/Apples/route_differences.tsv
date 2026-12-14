@@ -8,3 +8,4 @@ txt:boundary	+eq:S1	Through Lemma 3, below.
 txt:boundary	+lem:3	The minima on the sides of the feasible set are computed from the values of Q, by Eq. (S2).
 txt:boundary	+lem:4	By Lemma 5, a minimizer inside the feasible set would be a global minimizer, which by Lemma 4 solves Eq. (5), so it would be the unconstrained optimum: the paper leaves this step implicit.
 txt:delta-nonneg	+txt:induces	The paper's reason, that adding q cannot decrease the number of missing branches, rests on P inducing T: each bipartition of P restricts to one of T.
+thm:1	+lem:5	The proof takes the optimum on each edge from Lemma 4, which says that a minimizer solves Eq. (5); that the solution of Eq. (5) is a minimizer, which the proof leaves out (E9), follows from Lemma 5: Q is convex, and its derivatives vanish there.

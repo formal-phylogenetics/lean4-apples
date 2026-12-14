@@ -1,7 +1,7 @@
 module
 
 public import Apples.Algorithm.Lemma2
-public import Apples.Algorithm.Lemma4
+public import Apples.Algorithm.Lemma5
 public import Apples.Algorithm.RunLemmas
 
 /-! # The program of Theorem 1: what it computes

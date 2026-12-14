@@ -19,26 +19,28 @@ Eq. (5) (`eq:5`) with the matrix `H = [R' + S', R' - S'; R' - S', R' + S']`, `R'
 The proof of Theorem 1 adds that "the system of equations will not have a solution iff `δ_qi ≤ 0`
 for some `i`" (`prf:thm1-iff`). The "only if" holds (`det_pos`). The "if" does not: for `k = 0`
 the weights are all `1`, `R'(0, u)` and `S'(0, u)` count leaves, and the system has one solution
-whatever the distances, zero included (`det_pos_of_k_eq_zero`).
+whatever the distances, zero included (`det_pos_of_k_eq_zero`); for `k ≥ 1` a negative distance
+gives a defined weight, and the system can have one solution with it (`det_ne_zero_of_neg`).
 
-The proof of Theorem 1 takes the optimum on each edge from Lemma 4. Lemma 4 identifies a minimizer;
-that one exists is not shown in the paper. It does (`exists_isMin_Q`): by Eq. (S2),
-`Q(y) - Q(x̂) = R' ((y₁ - x̂₁) + (y₂ - x̂₂))² + S' ((y₁ - x̂₁) - (y₂ - x̂₂))²` at the solution `x̂`
-of Eq. (5) (`Q_sub_Q_of_normal`), so the sets `{Q ≤ c}` are bounded, and closed. With Lemma 4 and
-the uniqueness of the solution of Eq. (5), the point of `solveEdge` is then the minimizer
-(`isMinOn_solveEdge`).
+The proof of Theorem 1 takes the optimum on each edge from Lemma 4, which says that a minimizer
+solves Eq. (5). The converse, that the solution of Eq. (5) is a minimizer, is the step it leaves
+out: Lemma 4's computation shows that the derivatives of `Q` vanish there
+(`hasDerivAt_Q_line_of_normal`), and Lemma 5's convexity makes it a minimizer
+(`Apples.isMinOn_solveEdge`, in `Apples.Algorithm.Lemma5`).
 
 ## Main results
 
 * `hasDerivAt_Q_fst`, `hasDerivAt_Q_snd`: the partial derivatives of Eq. (S1), as in the appendix.
+* `hasDerivAt_Q_line`: the derivative along a line.
 * `lemma4`: a minimizer satisfies Eq. (5).
+* `hasDerivAt_Q_line_of_normal`: at a solution of Eq. (5), the derivatives vanish.
 * `det_H`, `S_neg_zero_pos`, `R_neg_zero_pos`, `det_pos`: `det H = 4 R' S' > 0`.
 * `normal_iff`: the solutions of Eq. (5) are the point of `solveEdge`.
 * `Q_sub_Q_of_normal`: `Q(y) - Q(x̂)` at a solution `x̂` of Eq. (5).
-* `continuous_Q`, `exists_isMin_Q`: a minimizer exists.
-* `isMinOn_solveEdge`: by Lemma 4, it is the point of `solveEdge`.
+* `continuous_Q`, `exists_isMin_Q`: a minimizer exists, by compactness.
 * `existsUnique_iff_det_ne_zero`: one solution exactly when `H` has full rank.
 * `det_pos_of_k_eq_zero`: for `k = 0`, one solution for all distances.
+* `det_ne_zero_of_neg`: for `k = 1`, one solution with a negative distance.
 * `zero_rule_counterexample`: for `k = 0`, placing `q` at a leaf at distance `0` need not be
   optimal.
 -/
@@ -118,6 +120,42 @@ theorem hasDerivAt_Q_snd (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) {u : V} (hu 
   rw [Finset.mul_sum, Finset.mul_sum, sub_eq_add_neg, ← Finset.sum_neg_distrib]
   congr 1 <;> exact Finset.sum_congr rfl fun i _ => by ring
 
+omit [Fintype V] [DecidableEq V] in
+/-- The derivative at `0` of `t ↦ Σ_{i ∈ I} w_i (c_i + s t)²` is `2 s Σ_{i ∈ I} w_i c_i`. -/
+theorem hasDerivAt_sum_weighted_sq (I : Finset V) (w c : V → ℝ) (s : ℝ) :
+    HasDerivAt (fun t => ∑ i ∈ I, w i * (c i + s * t) ^ 2) (2 * s * ∑ i ∈ I, w i * c i) 0 := by
+  have h := HasDerivAt.fun_sum (u := I) fun i _ => hasDerivAt_weighted_sq (w i) (c i) s 0
+  convert h using 1
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- The derivative of Eq. (S1) along the line through `(x₁, x₂)` in the direction `(v₁, v₂)`: it
+is `v₁ ∂Q/∂x₁ + v₂ ∂Q/∂x₂`, with the partial derivatives of `hasDerivAt_Q_fst` and
+`hasDerivAt_Q_snd`. -/
+theorem hasDerivAt_Q_line (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) {u : V} (hu : u ≠ T.root)
+    (x₁ x₂ v₁ v₂ : ℝ) :
+    HasDerivAt (fun t => Q T δ k u (x₁ + t * v₁) (x₂ + t * v₂))
+      (v₁ * (-2 * ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - x₁ + x₂ - T.len u)
+          - 2 * ∑ i ∈ T.leaves \ T.below u,
+            δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i - x₁ - x₂)) +
+        v₂ * (2 * ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) * (δ i - T.dist u i - x₁ + x₂ - T.len u)
+          - 2 * ∑ i ∈ T.leaves \ T.below u,
+            δ i ^ (-(k : ℤ)) * (δ i - T.dist (T.parent u) i - x₁ - x₂))) 0 := by
+  have hfun : (fun t => Q T δ k u (x₁ + t * v₁) (x₂ + t * v₂)) = fun t =>
+      ∑ i ∈ T.below u, δ i ^ (-(k : ℤ)) *
+          ((δ i - T.dist u i - x₁ + x₂ - T.len u) + (v₂ - v₁) * t) ^ 2 +
+        ∑ i ∈ T.leaves \ T.below u, δ i ^ (-(k : ℤ)) *
+          ((δ i - T.dist (T.parent u) i - x₁ - x₂) + (-v₁ - v₂) * t) ^ 2 := by
+    funext t
+    rw [Q_eq_S1 hT δ k hu]
+    congr 1 <;> exact Finset.sum_congr rfl fun i _ => by ring
+  rw [hfun]
+  convert (hasDerivAt_sum_weighted_sq (T.below u) (fun i => δ i ^ (-(k : ℤ)))
+      (fun i => δ i - T.dist u i - x₁ + x₂ - T.len u) (v₂ - v₁)).add
+    (hasDerivAt_sum_weighted_sq (T.leaves \ T.below u) (fun i => δ i ^ (-(k : ℤ)))
+      (fun i => δ i - T.dist (T.parent u) i - x₁ - x₂) (-v₁ - v₂)) using 1
+  ring
+
 omit [Fintype V] in
 /-- The weighted sum `Σ δ^{-k} (δ - d - A)` in terms of the sums that make up `S` and `R`. -/
 theorem sum_weighted_lin (I : Finset V) (δ d : V → ℝ) (k : ℕ) (hδ : ∀ i ∈ I, k = 0 ∨ 0 < δ i)
@@ -176,6 +214,22 @@ theorem lemma4 (hT : T.IsTree) (δ : V → ℝ) (k : ℕ) (hδ : k = 0 ∨ ∀ i
   have e₂ := h₂.hasDerivAt_eq_zero (hasDerivAt_Q_snd hT δ k hu x₁ x₂)
   rw [sum_below_lin δ k hδ, sum_outside_lin δ k hδ] at e₁ e₂
   constructor <;> linarith
+
+/-- **Lemma 4, its computation read backwards** (`lem:4`): Eq. (5) says that the partial
+derivatives of Eq. (S1) vanish (`hasDerivAt_Q_fst`, `hasDerivAt_Q_snd`), so at a solution of
+Eq. (5) the derivative of `Q(P(u, ·, ·))` along every line is `0`. -/
+theorem hasDerivAt_Q_line_of_normal (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
+    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V} (hu : u ≠ T.root) {x₁ x₂ : ℝ}
+    (h₁ : (R T δ (-k) 0 u + S T δ (-k) 0 u) * x₁ + (R T δ (-k) 0 u - S T δ (-k) 0 u) * x₂ =
+        R T δ (1 - k) 0 u + S T δ (1 - k) 0 u - T.len u * S T δ (-k) 0 u
+          - R T δ (-k) 1 u - S T δ (-k) 1 u)
+    (h₂ : (R T δ (-k) 0 u - S T δ (-k) 0 u) * x₁ + (R T δ (-k) 0 u + S T δ (-k) 0 u) * x₂ =
+        R T δ (1 - k) 0 u - S T δ (1 - k) 0 u + T.len u * S T δ (-k) 0 u
+          - R T δ (-k) 1 u + S T δ (-k) 1 u) (v₁ v₂ : ℝ) :
+    HasDerivAt (fun t => Q T δ k u (x₁ + t * v₁) (x₂ + t * v₂)) 0 0 := by
+  convert hasDerivAt_Q_line hT δ k hu x₁ x₂ v₁ v₂ using 1
+  rw [sum_below_lin δ k hδ, sum_outside_lin δ k hδ]
+  linear_combination (-2 * v₁) * h₁ + (-2 * v₂) * h₂
 
 /-- **`det H = 4 R'(-k, u) S'(-k, u)`** (`prf:lem4-det`). -/
 theorem det_H (r s : ℝ) : (r + s) * (r + s) - (r - s) * (r - s) = 4 * r * s := by
@@ -259,9 +313,10 @@ theorem continuous_Q (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
   simp only [lemma3 hT δ k hδ hu]
   fun_prop
 
-/-- **A minimizer of `Q(P(u, ·, ·))` exists**, the step that the proof of Theorem 1 leaves out
-when it takes the optimum on an edge from Lemma 4. The set `K` of the placements `y` with
-`Q(y) ≤ Q(0, 0)` contains `(0, 0)`, is closed, and is bounded: at the solution `x̂` of Eq. (5),
+/-- **A minimizer of `Q(P(u, ·, ·))` exists**, by compactness, an argument that is not the
+paper's: the proof of Theorem 1 takes the minimizer from Lemmas 4 and 5 (`isMinOn_solveEdge`). The
+set `K` of the placements `y` with `Q(y) ≤ Q(0, 0)` contains `(0, 0)`, is closed, and is bounded:
+at the solution `x̂` of Eq. (5),
 `Q(y) - Q(x̂) = R' ((y₁ - x̂₁) + (y₂ - x̂₂))² + S' ((y₁ - x̂₁) - (y₂ - x̂₂))²` (Eq. (S2)) with
 `R', S' > 0`. A minimizer of `Q` on the compact set `K` is a minimizer. -/
 theorem exists_isMin_Q (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
@@ -316,24 +371,6 @@ theorem exists_isMin_Q (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
     exact h
   · exact h0.trans (not_le.1 hy).le
 
-/-- **The point of `solveEdge` minimizes** `Q(P(u, x₁, x₂))`, and its third component is the
-minimum, by Eq. (S2). This is the use of Lemma 4 in the proof of Theorem 1: a minimizer exists
-(`exists_isMin_Q`), it solves Eq. (5) by Lemma 4, and Eq. (5) has one solution, the point of
-`solveEdge` (`normal_iff`). -/
-theorem isMinOn_solveEdge (hT : T.IsTree) (δ : V → ℝ) (k : ℕ)
-    (hδ : k = 0 ∨ ∀ i ∈ T.leaves, 0 < δ i) {u : V} (hu : u ≠ T.root) :
-    let e := solveEdge k (T.len u) (fun a b => S T δ a b u) (fun a b => R T δ a b u)
-    e.2.2 = Q T δ k u e.1 e.2.1 ∧ ∀ y₁ y₂ : ℝ, Q T δ k u e.1 e.2.1 ≤ Q T δ k u y₁ y₂ := by
-  intro e
-  refine ⟨?_, ?_⟩
-  · rw [lemma3 hT δ k hδ hu]
-    simp only [e, solveEdge]
-    rw [show -(k : ℤ) + 1 = 1 - k by ring, show -(k : ℤ) + 2 = 2 - k by ring]
-  · obtain ⟨m, hm⟩ := exists_isMin_Q hT δ k hδ hu
-    obtain ⟨h₁, h₂⟩ := (normal_iff hT δ k hδ hu m.1 m.2).1 (lemma4 hT δ k hδ hu hm)
-    rw [← h₁, ← h₂]
-    exact hm
-
 /-- **Unique solution iff full rank** (`prf:lem4-det`): the system `A x₁ + B x₂ = r₁`,
 `B x₁ + A x₂ = r₂` of Eq. (5), with `A = R' + S'` and `B = R' - S'`, has exactly one solution
 exactly
@@ -380,14 +417,27 @@ theorem det_pos_of_k_eq_zero (hT : T.IsTree) (δ : V → ℝ) {u : V} (hu : u �
       ⟨T.root_mem_leaves, RootedTree.root_not_mem_below hT hu⟩⟩
   positivity
 
+/-- **The "if" of `prf:thm1-iff` fails for `k = 1`** with a negative distance: on the tree with
+two leaves, with `δ_q0 = -1` and `δ_q1 = 1`, the determinant of `H` is `4 R' S' = -4`, which is
+not zero, so Eq. (5) has one solution. -/
+theorem det_ne_zero_of_neg :
+    (R twoLeaves ![-1, 1] (-(1 : ℕ)) 0 1 + S twoLeaves ![-1, 1] (-(1 : ℕ)) 0 1) *
+        (R twoLeaves ![-1, 1] (-(1 : ℕ)) 0 1 + S twoLeaves ![-1, 1] (-(1 : ℕ)) 0 1) -
+      (R twoLeaves ![-1, 1] (-(1 : ℕ)) 0 1 - S twoLeaves ![-1, 1] (-(1 : ℕ)) 0 1) *
+        (R twoLeaves ![-1, 1] (-(1 : ℕ)) 0 1 - S twoLeaves ![-1, 1] (-(1 : ℕ)) 0 1) = -4 := by
+  rw [det_H, twoLeaves_R, twoLeaves_S]
+  norm_num
+
 /-- **For `k = 0`, the rule for a zero distance is not optimal** (`prf:zero`): the proof of
-Theorem 1 places `q` at a leaf `i` with `δ_qi = 0` ("we make `q` sister to `i`", line 815). On the
-tree with two leaves, with `k = 0`, `δ_q0 = 3` and `δ_q1 = 0`, that placement (`x₁ = 0`,
-`x₂ = l(1)` on the edge above `1`) has error `4`, and the placement `x₁ = 1`, `x₂ = 2` has error
-`0`. -/
+Theorem 1 places `q` at a leaf `i` with `δ_qi = 0` ("we make `q` sister to `i`", lines 814–815).
+On the tree `twoLeaves`, whose root `0` is the paper's leaf `1` and whose leaf `1` is below an edge
+of length `1`, with `k = 0`, `δ_q0 = 3` and `δ_q1 = 0`, that placement (`x₁ = 0`, `x₂ = l(1) = 1`
+on the edge above the leaf `1`) has error `4`. The placement `x₁ = x₂ = 1`, which satisfies the
+constraints, has error `2`, and the placement `x₁ = 1`, `x₂ = 2` has error `0`. -/
 theorem zero_rule_counterexample :
-    Q twoLeaves ![3, 0] 0 1 0 (twoLeaves.len 1) = 4 ∧ Q twoLeaves ![3, 0] 0 1 1 2 = 0 := by
-  constructor <;>
+    Q twoLeaves ![3, 0] 0 1 0 (twoLeaves.len 1) = 4 ∧ Q twoLeaves ![3, 0] 0 1 1 1 = 2 ∧
+      Q twoLeaves ![3, 0] 0 1 1 2 = 0 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
   · rw [lemma3 twoLeaves_isTree _ 0 (Or.inl rfl) (by decide)]
     simp only [twoLeaves_S, twoLeaves_R, show twoLeaves.len 1 = 1 from rfl]
     norm_num
